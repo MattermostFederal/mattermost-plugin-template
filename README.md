@@ -4,15 +4,30 @@ A minimal Mattermost plugin template with both server (Go) and webapp (TypeScrip
 
 ## What's included
 
-- **Server**: A minimal Go plugin registering a `/template hello` slash command.
-- **Webapp**: A minimal React plugin registering a channel header button that pops a greeting.
+- **One capability, every front end**: a `hello` operation on the server, reached
+  through the `/template hello` slash command, a `GET /api/v1/hello` REST route, a
+  channel header button in the webapp, and an MCP tool for the Mattermost Agents
+  plugin. All of them call the same function, which checks who is asking. Replace
+  it with your plugin's real operations and keep the shape. See
+  [Plugin engineering standard](CLAUDE.md#plugin-engineering-standard).
+- **Slash command**: `/template` with `hello` and `help` subcommands and autocomplete.
+- **Built-in help**: offline HTML pages in `public/help/`, linked from the System
+  Console and from `/template help`, with a server test that fails when they drift
+  from the code.
+- **Agents MCP server**: off by default; turn on **Offer tools to Agents**
+  (`EnableMCP`) in the plugin settings.
+- **Tests**: Go tests and Playwright unit and component tests, above the standard's
+  90% overall and 80% per-file coverage.
 - **Build tooling**: Makefile, mattermost-plugin-starter-template build scripts, CI workflows.
 - **CI/CD automation**: PR validation, security scanning (SBOM + Grype + CodeQL), automated releases via [release-please](https://github.com/googleapis/release-please), and Dependabot updates. See [Automation](#automation) below.
 - **Editor integration**: `.claude/` (Claude Code settings and skills) and `.vscode/` settings.
 
 ## Getting started
 
-1. Rename the plugin id and display name in `plugin.json` to match your new plugin.
+1. Rename the plugin id and display name in `plugin.json` to match your new plugin,
+   including the docs link in `settings_schema.header`, the slash command trigger in
+   `server/command.go`, and the names in `public/help/`. `make test` fails on any you
+   miss that the help pages or MCP tool names depend on.
 2. Update the Go module path in `go.mod` from `github.com/MattermostFederal/mattermost-plugin-template` to your repo path.
 3. Replace `assets/icon.svg` with your plugin icon.
 4. Build and deploy:

@@ -19,8 +19,16 @@
         "bundle_path": "webapp/dist/main.js"
     },
     "settings_schema": {
-        "header": "",
+        "header": "[Read the documentation](/plugins/com.mattermost.plugin-template/public/help/docs.html) for setup, permissions, commands and troubleshooting.",
         "footer": "",
-        "settings": []
+        "settings": [
+            {
+                "key": "EnableMCP",
+                "display_name": "Offer tools to Agents",
+                "type": "bool",
+                "default": false,
+                "help_text": "When true, the Mattermost Agents plugin can call this plugin's tools on a user's behalf, with that user's permissions. Takes effect on save. Per-tool access is managed in the Agents plugin's System Console page."
+            }
+        ]
     }
 }

@@ -6,8 +6,14 @@ This is a minimal Mattermost plugin template. The server is written in Go and th
 
 ## Architecture
 
-- `server/` - Go plugin code. Entry point is `main.go` which calls `plugin.ClientMain(&Plugin{})`. The `Plugin` struct in `plugin.go` embeds `plugin.MattermostPlugin` and implements lifecycle hooks (`OnActivate`, `OnConfigurationChange`).
-- `webapp/` - TypeScript/React webapp. Entry point is `src/index.tsx`. The `Plugin` class's `initialize()` method receives a `PluginRegistry` and Redux `Store` and is where components and hooks are registered.
+- `server/` - Go plugin code. Entry point is `main.go` which calls `plugin.ClientMain(&Plugin{})`. The `Plugin` struct in `plugin.go` embeds `plugin.MattermostPlugin` and implements lifecycle hooks (`OnActivate`, `OnDeactivate`, `OnConfigurationChange`). The template demonstrates the engineering standard below with one capability, `hello`:
+  - `hello.go` - the shared operation. It takes the caller's user id and enforces authorization itself (refuses no user, an unknown user, or a deactivated one).
+  - `command.go` - `/template` with `hello` and `help` subcommands. The autocomplete data is the single list of subcommands; the help reply and the help-docs test read it.
+  - `http.go` - `ServeHTTP`: the `/mcp` match first, then `GET /api/v1/hello`, which takes identity only from `Mattermost-User-Id`.
+  - `mcp.go`, `mcp_tools.go` - the Agents MCP server behind the `EnableMCP` setting, started and stopped on activation and on every config change.
+  - `help_docs_test.go` - checks `public/help/` against the code: every page linked, every anchor resolves, every subcommand, MCP tool and setting documented, user-facing replies quoted verbatim, and no remote assets.
+- `webapp/` - TypeScript/React webapp. Entry point is `src/index.tsx`. The `Plugin` class's `initialize()` method receives a `PluginRegistry` and Redux `Store` and is where components and hooks are registered. The header button calls the server's `hello` route through `src/client.ts` rather than computing its own answer.
+- `public/help/` - built-in help pages served at `/plugins/<id>/public/help/*.html`, linked from the System Console header (`settings_schema.header` in `plugin.json`) and from `/template help`. They must work offline: no scripts, CDNs, web fonts or remote images.
 - `plugin.json` - plugin manifest. Generates `server/manifest.go` and `webapp/src/manifest.ts` at build time (both gitignored).
 - `build/` - build tooling from mattermost-plugin-starter-template (`setup.mk`, `custom.mk`, `manifest/`, `pluginctl/`).
 - `assets/` - plugin icon and other static assets bundled at the top level.
@@ -128,6 +134,19 @@ can't skip the checks.
 - Start with read-only tools. Add write tools only when they act with the
   requesting user's identity and permissions.
 - Check the license of every dependency before adding it, `pluginmcp` included.
+  The template already carries `mattermost-plugin-agents/v2` (Apache-2.0;
+  `external/pluginmcp` imports nothing from its source-available
+  `enterprise/` tree) and `modelcontextprotocol/go-sdk` (MIT/Apache-2.0).
+- `pluginmcp.GetUserID(ctx)` is the only trustworthy user id inside a tool.
+  Pass it to the shared operation, which refuses `""`. Never read
+  `Mattermost-User-Id` or `X-Mattermost-UserID` from headers in a tool.
+- In `ServeHTTP`, `serveMCPIfMatch` runs before any route, method check or
+  session check. MCP is a POST transport and the Agents plugin's requests
+  carry no user session, so a check above it breaks MCP. Don't add an auth
+  gate of your own; `pluginmcp` already refuses callers other than the Agents
+  plugin.
+- Keep to about ten tools. Every tool's schema is sent with every LLM request,
+  so prefer one tool with union-typed arguments over several narrow ones.
 
 ### Security
 

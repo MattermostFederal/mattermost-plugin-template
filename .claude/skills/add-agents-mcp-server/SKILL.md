@@ -28,6 +28,21 @@ the slash command does.
 - `server/command.go`: the existing operations a tool should reuse.
 - `server/configuration.go`: the settings pattern, if this ships behind a switch.
 
+## Already wired in the template
+
+The template ships the MCP server: `server/mcp.go` (lifecycle behind the
+`EnableMCP` setting, started on activation and re-synced on every config
+change), `server/mcp_tools.go` (one `hello` tool over the shared operation in
+`server/hello.go`), the `/mcp` match at the top of `ServeHTTP` in
+`server/http.go`, `OnDeactivate` in `server/plugin.go`, and the tests in
+`server/mcp_test.go`. In a plugin created from it, skip Phases 1 to 3 and 5
+to 7 and go straight to **Phase 4** to add tools for the plugin's real
+operations, then Phase 9 (tests), Phase 10 (docs: `public/help/agents.html`
+and `troubleshooting.html`, which `server/help_docs_test.go` checks against the
+registered tools) and Phase 11. Use the phases below in full only for an older
+plugin that predates this, and compare against the template's files rather
+than the sketches.
+
 ## Prerequisites
 
 Confirm these still hold before starting:
@@ -40,7 +55,7 @@ Confirm these still hold before starting:
   from the template and renamed, use its own module path and id throughout.
 - **The plugin id** is `com.mattermost.plugin-template`, reverse-DNS and free
   of `__`. Double-underscore is the namespace separator on the Agents side.
-- **There is no `ServeHTTP` yet.** Phase 6 adds one.
+- **`ServeHTTP` may already exist.** If it does, add the `/mcp` match to it as Phase 6 describes.
 - **There is no `pluginapi` client.** Tool handlers call `p.API` directly.
 
 No `plugin.json` changes are required for MCP itself. A switch (Phase 7) is a
@@ -313,7 +328,7 @@ func (p *Plugin) OnDeactivate() error {
 }
 ```
 
-There is no `OnDeactivate` in the template today. Adding one for
+If the plugin has no `OnDeactivate` yet, adding one for
 `unregisterMCPServerBestEffort` is fine; keep it unconditional so a failure
 elsewhere does not leave a stale registration on the Agents side.
 

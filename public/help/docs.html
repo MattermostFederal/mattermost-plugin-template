@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overview (Plugin Template)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Plugin Template</h2>
+        <nav>
+            <a href="docs.html" class="active">Overview</a>
+            <a href="commands.html">Slash commands</a>
+            <a href="agents.html">AI agents</a>
+            <a href="troubleshooting.html">Troubleshooting</a>
+        </nav>
+    </aside>
+    <main class="content">
+        <h1>Plugin Template</h1>
+        <p>Plugin Template is the starting point for MattermostFederal plugins. It does one small thing, greeting the user, and reaches it every way a plugin built from it is expected to: a slash command, a channel header button, a REST endpoint and a tool for the Mattermost Agents plugin.</p>
+        <p>All of them call the same server-side operation, which checks who is asking. That is why they always give the same answer and enforce the same rules.</p>
+
+        <h2 id="setup">Setup</h2>
+        <ol>
+            <li>Upload the plugin bundle in <strong>System Console &gt; Plugins &gt; Plugin Management</strong>, or run <code>make deploy</code>.</li>
+            <li>Enable the plugin. It registers the <code>/template</code> slash command and adds a plug icon to the channel header.</li>
+            <li>Optionally, turn on <strong>Offer tools to Agents</strong> in the plugin's settings (see <a href="agents.html">AI agents</a>).</li>
+        </ol>
+
+        <h3 id="settings">Settings</h3>
+        <table>
+            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+            <tr><td><strong>Offer tools to Agents</strong> (<code>EnableMCP</code>)</td><td>Off</td><td>Lets the Mattermost Agents plugin call this plugin's tools on a user's behalf, with that user's permissions. Takes effect on save.</td></tr>
+        </table>
+
+        <h2 id="permissions">Permissions</h2>
+        <table>
+            <tr><th>Who</th><th>Can</th></tr>
+            <tr><td>Any active user</td><td>Run <code>/template hello</code>, click the header button, and ask an agent to use the <code>hello</code> tool.</td></tr>
+            <tr><td>System Admin</td><td>Everything an active user can, plus change the plugin's settings.</td></tr>
+            <tr><td>A deactivated user, or a request with no signed-in user</td><td>Nothing. The operation refuses before doing any work.</td></tr>
+        </table>
+        <div class="note">An agent is not an admin. A tool call acts as the user who asked the agent and gets exactly that user's permissions.</div>
+
+        <h2 id="using">Using it</h2>
+        <ul>
+            <li><strong>Channel header:</strong> click the plug icon. The plugin shows the greeting in a pop-up.</li>
+            <li><strong>Slash command:</strong> run <code>/template hello</code>. See <a href="commands.html">Slash commands</a>.</li>
+            <li><strong>Agents:</strong> ask an agent to say hello using the Plugin Template tool. See <a href="agents.html">AI agents</a>.</li>
+        </ul>
+        <p>If something does not work, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+    </main>
+</div>
+</body>
+</html>

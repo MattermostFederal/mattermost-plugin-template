@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI agents (Plugin Template)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Plugin Template</h2>
+        <nav>
+            <a href="docs.html">Overview</a>
+            <a href="commands.html">Slash commands</a>
+            <a href="agents.html" class="active">AI agents</a>
+            <a href="troubleshooting.html">Troubleshooting</a>
+        </nav>
+    </aside>
+    <main class="content">
+        <h1>AI agents</h1>
+        <p>When <strong>Offer tools to Agents</strong> is on, the plugin registers an MCP server with the Mattermost Agents plugin, and agents can call the tools below. Each tool calls the same operation as the slash command, so it gives the same answer and follows the same rules.</p>
+
+        <h2 id="enable">Turning it on</h2>
+        <ol>
+            <li>Install and enable the Mattermost Agents plugin.</li>
+            <li>In this plugin's settings, set <strong>Offer tools to Agents</strong> to true and save.</li>
+            <li>In the Agents plugin's System Console page, open <strong>Tools</strong> and set the policy for each tool.</li>
+        </ol>
+        <p>Turning the setting off unregisters the tools on save.</p>
+
+        <h2 id="tools">Tools</h2>
+        <table>
+            <tr><th>Tool</th><th>What it does</th><th>Permission</th></tr>
+            <tr><td><code>hello</code></td><td>Returns the greeting for the user who asked the agent, the same text as <code>/template hello</code>.</td><td>Any active user</td></tr>
+        </table>
+        <p>The Agents plugin shows each tool with the plugin id in front of it. See <a href="troubleshooting.html#agents">Troubleshooting</a> for the full names.</p>
+
+        <h2 id="identity">Whose permissions a tool uses</h2>
+        <p>A tool always acts as the user who asked the agent, never as the agent or as an admin. A call with no user is refused.</p>
+    </main>
+</div>
+</body>
+</html>
