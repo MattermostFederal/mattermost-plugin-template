@@ -20,11 +20,8 @@ This is a minimal Mattermost plugin template. The server is written in Go and th
 
 ## Plugin engineering standard
 
-Every plugin created from this template follows the same methodology, so all
-plugins build, release, preview, test, document and expose their capabilities
-the same way. This section is the shared standard. When a plugin's own needs
-call for something different, write the difference down in that plugin's
-`CLAUDE.md` rather than drifting silently.
+Plugins created from this template follow this standard. Where a plugin
+differs from it, record the difference in that plugin's `CLAUDE.md`.
 
 ### Readiness checklist (definition of done)
 
@@ -43,13 +40,11 @@ A plugin is ready when:
 
 ### Workflow
 
-- Use the repo skills in `.claude/skills/` rather than improvising; they are
-  expected to become release gates.
+- Use the repo skills in `.claude/skills/` rather than improvising.
 - For anything beyond a small fix: `create-plan` (saves to
   `implementation-plans/YY-MM-DD-NN-<name>.md`) → `review-plan` → approval →
   `create-code` → `review-code`.
-- One branch and PR per work item. Add the `preview` label so reviewers can
-  click through the change.
+- One branch and PR per work item, with the `preview` label.
 - Run `cleanup` to tear down worktrees after their PRs merge.
 
 | Skill | When to run it |
@@ -66,8 +61,7 @@ A plugin is ready when:
 When adopting the standard in an existing plugin, work in this order:
 
 1. **Baseline (no code changes).** Run `security-review-all` and save the
-   report, but don't fix anything yet: the fixes can reshape code you would
-   otherwise write tests for. Record coverage baselines with
+   report without fixing anything. Record coverage baselines with
    `make coverage-backend` and `make coverage-frontend`. Walk through every
    user flow on a preview server and note what is clunky. Combine these into
    a gap report against the readiness checklist.
@@ -85,8 +79,7 @@ Before each release, re-run `security-review-all`, both test skills and
 ### Testing
 
 - The 90/80 thresholds are what the test skills require before they report
-  success. CI does not enforce them yet (`make test` has no coverage
-  threshold), so run the skills yourself.
+  success. CI does not enforce them (`make test` has no coverage threshold).
 - The frontend uses Playwright only (`*.spec.ts` unit tests, `*.pw.tsx`
   component tests). Don't add Jest. Migrate any existing Jest suites to Playwright.
 - Test permissions and visibility, not only happy paths: a non-member, a
@@ -98,20 +91,18 @@ Before each release, re-run `security-review-all`, both test skills and
 ### One shared operation per capability
 
 Implement each capability once, as a server-side operation, and have every
-front end (REST/UI, slash commands, MCP tools, calls from other plugins or
-automation) call it. Behavior must never fork between them. Move logic out
-of HTTP handlers into these operations where needed. Each operation enforces
-authorization itself, based on the caller's identity, so a new transport
-can't skip the checks.
+front end (REST/UI, slash commands, MCP tools, calls from other plugins) call
+it. Behavior must not differ between them. Move logic out of HTTP handlers
+into these operations where needed. Each operation enforces authorization
+itself, based on the caller's identity.
 
 ### Slash commands
 
 - Every plugin ships a slash command with subcommands, autocomplete and a
-  `help` subcommand. Commands make features discoverable and give automation
-  a stable way to drive the plugin.
+  `help` subcommand.
 - `add-slash-cmds` compares REST endpoints with subcommands and suggests new
   ones. Review its suggestions instead of accepting them all. Record rejected
-  suggestions in the skill file as "do not suggest" so they don't come back.
+  suggestions in the skill file as "do not suggest".
 - A subcommand enforces exactly the same permission checks as its REST
   counterpart. Reply ephemerally unless the output is meant for the whole
   channel.
@@ -141,17 +132,15 @@ can't skip the checks.
   Pass it to the shared operation, which refuses `""`. Never read
   `Mattermost-User-Id` or `X-Mattermost-UserID` from headers in a tool.
 - In `ServeHTTP`, `serveMCPIfMatch` runs before any route, method check or
-  session check. MCP is a POST transport and the Agents plugin's requests
-  carry no user session, so a check above it breaks MCP. Don't add an auth
-  gate of your own; `pluginmcp` already refuses callers other than the Agents
-  plugin.
-- Keep to about ten tools. Every tool's schema is sent with every LLM request,
-  so prefer one tool with union-typed arguments over several narrow ones.
+  session check. Don't add an auth gate around it; `pluginmcp` refuses
+  callers other than the Agents plugin.
+- Keep to about ten tools. Prefer one tool with union-typed arguments over
+  several narrow ones.
 
 ### Security
 
-- Treat `security-review-all` findings as leads that need human triage. An
-  AI review does not replace the established security process.
+- Treat `security-review-all` findings as leads that need human triage, in
+  addition to the established security process.
 - Pay particular attention to authorization boundaries, private-channel
   membership and data visibility, leakage through search, summaries or
   aggregates, privileged admin operations and their audit trail, and
