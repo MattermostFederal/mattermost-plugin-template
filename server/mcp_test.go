@@ -358,3 +358,18 @@ func TestMCPServerStaysOffTheAgentsExternalAggregate(t *testing.T) {
 	require.Len(t, configs, 1)
 	require.False(t, configs[0].ExposeExternal)
 }
+
+func TestMCPRefusesAnOversizedBody(t *testing.T) {
+	stubMCP(t)
+	p, _ := newMCPTestPlugin(t)
+	r := httptest.NewRequest(http.MethodPost, mcpPath, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":"`+strings.Repeat("x", maxRequestBodyBytes)+`"}}`))
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Accept", "application/json, text/event-stream")
+	r.Header.Set("Mattermost-Plugin-ID", agentsPluginID)
+	r.Header.Set("X-Mattermost-UserID", regularUserID)
+	w := httptest.NewRecorder()
+
+	p.ServeHTTP(&plugin.Context{}, w, r)
+
+	require.GreaterOrEqual(t, w.Code, http.StatusBadRequest, w.Body.String())
+}

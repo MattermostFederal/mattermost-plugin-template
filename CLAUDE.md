@@ -9,7 +9,7 @@ This is a minimal Mattermost plugin template. The server is written in Go and th
 - `server/` - Go plugin code. Entry point is `main.go` which calls `plugin.ClientMain(&Plugin{})`. The `Plugin` struct in `plugin.go` embeds `plugin.MattermostPlugin` and implements lifecycle hooks (`OnActivate`, `OnDeactivate`, `OnConfigurationChange`). The template demonstrates the engineering standard below with one capability, `hello`:
   - `hello.go` - the shared operation. It takes the caller's user id and enforces authorization itself (refuses no user, an unknown user, or a deactivated one).
   - `command.go` - `/template` with `hello` and `help` subcommands. The autocomplete data is the single list of subcommands; the help reply and the help-docs test read it.
-  - `http.go` - `ServeHTTP`: the `/mcp` match first, then `GET /api/v1/hello`, which takes identity only from `Mattermost-User-Id`.
+  - `http.go` - `ServeHTTP`: caps every request body at `maxRequestBodyBytes`, matches `/mcp` first, then hands everything else to a `ServeMux` that puts all of `/api/v1/` behind `requireUser`. A new route registers on that mux and is authenticated without doing anything; handlers read identity only from `Mattermost-User-Id`.
   - `mcp.go`, `mcp_tools.go` - the Agents MCP server behind the `EnableMCP` setting, started and stopped on activation and on every config change.
   - `help_docs_test.go` - checks `public/help/` against the code: every page linked, every anchor resolves, every subcommand, MCP tool and setting documented, user-facing replies quoted verbatim, and no remote assets.
 - `webapp/` - TypeScript/React webapp. Entry point is `src/index.tsx`. The `Plugin` class's `initialize()` method receives a `PluginRegistry` and Redux `Store` and is where components and hooks are registered. The header button calls the server's `hello` route through `src/client.ts` rather than computing its own answer. Every request goes through `apiFetch`, which sends the `MMCSRF` cookie as `X-CSRF-Token`: with strict CSRF enforcement on, Mattermost drops `Mattermost-User-Id` from a cookie-authenticated plugin request that lacks it, so a write would arrive anonymous.
@@ -131,8 +131,8 @@ itself, based on the caller's identity.
 - `pluginmcp.GetUserID(ctx)` is the only trustworthy user id inside a tool.
   Pass it to the shared operation, which refuses `""`. Never read
   `Mattermost-User-Id` or `X-Mattermost-UserID` from headers in a tool.
-- In `ServeHTTP`, `serveMCPIfMatch` runs before any route, method check or
-  session check. Don't add an auth gate around it; `pluginmcp` refuses
+- In `ServeHTTP`, `serveMCPIfMatch` runs after the body cap and before any
+  route, method check or session check. Don't add an auth gate around it; `pluginmcp` refuses
   callers other than the Agents plugin.
 - Keep to about ten tools. Prefer one tool with union-typed arguments over
   several narrow ones.
@@ -154,6 +154,11 @@ itself, based on the caller's identity.
   sensitive material committed to the repo.
 - Take the user's identity only from the `Mattermost-User-Id` header. Never
   trust user or actor IDs in request bodies or post props.
+- Register every REST route on the `/api/v1` mux in `server/http.go`, so the
+  session check is the router's, not each handler's. A route that must work
+  without a session (a static page, a webhook) goes on the root mux on
+  purpose, and carries no data.
+- Every request body is capped before anything reads it, `/mcp` included.
 
 ## Coding conventions
 

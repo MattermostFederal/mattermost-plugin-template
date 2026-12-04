@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/mattermost/mattermost/server/public/plugin"
@@ -81,7 +83,32 @@ func TestHelloRouteAllowsOnlyGet(t *testing.T) {
 	w := serve(p, http.MethodPost, helloRoute, regularUserID)
 
 	require.Equal(t, http.StatusMethodNotAllowed, w.Code)
-	require.Equal(t, http.MethodGet, w.Header().Get("Allow"))
+	require.Contains(t, w.Header().Get("Allow"), http.MethodGet)
+}
+
+func TestEveryAPIRouteRequiresASessionIncludingUnknownOnes(t *testing.T) {
+	p, _ := newTestPlugin(t)
+
+	w := serve(p, http.MethodPost, apiPrefix+"/not-yet-written", "")
+
+	require.Equal(t, http.StatusUnauthorized, w.Code)
+	require.Equal(t, "Sign in to Mattermost first.", decode[errorResponse](t, w).Error)
+}
+
+func TestRequestBodiesAreCappedForEveryRoute(t *testing.T) {
+	var readErr error
+	p, _ := newTestPlugin(t)
+	p.routerOnce.Do(func() {
+		p.router = http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+			_, readErr = io.ReadAll(r.Body)
+		})
+	})
+	r := httptest.NewRequest(http.MethodPost, apiPrefix+"/anything", strings.NewReader(strings.Repeat("x", maxRequestBodyBytes+1)))
+
+	p.ServeHTTP(&plugin.Context{}, httptest.NewRecorder(), r)
+
+	var tooLarge *http.MaxBytesError
+	require.ErrorAs(t, readErr, &tooLarge)
 }
 
 func TestUnknownRouteIsNotFound(t *testing.T) {
