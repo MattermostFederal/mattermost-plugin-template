@@ -865,7 +865,7 @@ install-govulncheck: require-network
 
 ## Scan the server for known Go vulnerabilities its code actually reaches (fails on any)
 .PHONY: govulncheck
-govulncheck: install-govulncheck
+govulncheck: apply install-govulncheck
 ifneq ($(HAS_SERVER),)
 	@echo "Scanning server code for reachable Go vulnerabilities..."
 	$(GOBIN)/govulncheck ./server/...
@@ -897,15 +897,17 @@ install-codeql: require-network
 		echo "CodeQL CLI already installed"; \
 	fi
 
+# Build from the repo root so the go.mod there pins dependency versions:
+# autobuild from server/ finds no go.mod and resolves every import to latest.
 ## Run CodeQL analysis on Go code
 .PHONY: codeql-go
-codeql-go: install-codeql
+codeql-go: apply install-codeql
 ifneq ($(HAS_SERVER),)
 	@echo "Running CodeQL analysis on Go code..."
 	@rm -rf $(CODEQL_DB_DIR)/go
 	@mkdir -p $(CODEQL_DB_DIR)/go
 	@mkdir -p dist
-	$(CODEQL) database create $(CODEQL_DB_DIR)/go --language=go --source-root=server --overwrite
+	$(CODEQL) database create $(CODEQL_DB_DIR)/go --language=go --source-root=. --command='$(GO) build -buildvcs=false -o /dev/null ./server/...' --overwrite
 	$(CODEQL) database analyze $(CODEQL_DB_DIR)/go --format=sarif-latest --output=dist/codeql-go.sarif -- codeql/go-queries
 	@echo "Go CodeQL results: dist/codeql-go.sarif"
 endif
