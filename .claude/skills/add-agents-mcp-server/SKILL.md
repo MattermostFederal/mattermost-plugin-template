@@ -180,7 +180,7 @@ func (p *Plugin) ensureMCPServer() error {
         PluginID:       manifest.Id,
         Name:           manifest.Name + " MCP",
         Path:           mcpPath,
-        ExposeExternal: true,
+        ExposeExternal: false,
         Version:        manifest.Version,
     })
 
@@ -496,7 +496,8 @@ type Config struct {
 - **`ExposeExternal` vs admin `Enabled`.** Each register POST sends
   `expose_external` from `Config`. Admins still control the server's `Enabled`
   state and per-tool policy in the Agents console, and those survive
-  re-registration.
+  re-registration. Keep it `false` unless the plugin's `CLAUDE.md` records a
+  reviewed decision to offer the tools to MCP clients outside Mattermost.
 - **No webapp half.** MCP is server-only.
 
 ## Troubleshooting

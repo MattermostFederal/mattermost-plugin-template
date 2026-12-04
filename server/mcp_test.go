@@ -342,3 +342,19 @@ func TestMCPToolsLogAndHideALookupFailure(t *testing.T) {
 	require.True(t, result.IsError)
 	require.Equal(t, errToolFailed.Error(), resultText(t, result))
 }
+
+func TestMCPServerStaysOffTheAgentsExternalAggregate(t *testing.T) {
+	stubMCP(t)
+	var configs []pluginmcp.Config
+	origNewServer := mcpNewServer
+	mcpNewServer = func(api pluginmcp.PluginAPI, config pluginmcp.Config) *pluginmcp.Server {
+		configs = append(configs, config)
+		return origNewServer(api, config)
+	}
+	t.Cleanup(func() { mcpNewServer = origNewServer })
+
+	newMCPTestPlugin(t)
+
+	require.Len(t, configs, 1)
+	require.False(t, configs[0].ExposeExternal)
+}

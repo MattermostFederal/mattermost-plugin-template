@@ -84,7 +84,7 @@ func (p *Plugin) newMCPServer() (*pluginmcp.Server, error) {
 		PluginID:       manifest.Id,
 		Name:           manifest.Name + " MCP",
 		Path:           mcpPath,
-		ExposeExternal: true,
+		ExposeExternal: false,
 		Version:        manifest.Version,
 	})
 

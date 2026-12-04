@@ -136,6 +136,13 @@ itself, based on the caller's identity.
   callers other than the Agents plugin.
 - Keep to about ten tools. Prefer one tool with union-typed arguments over
   several narrow ones.
+- Keep `ExposeExternal: false`. With `true`, the tools also join the Agents
+  plugin's external MCP aggregate, which MCP clients outside Mattermost can
+  reach. Turn it on only as a reviewed decision, recorded in the plugin's
+  `CLAUDE.md`.
+- `Unregister` cancels a server's registration for good, so each time
+  `EnableMCP` turns on, `syncMCPServer` builds a new server rather than
+  re-registering the old one.
 
 ### Security
 
