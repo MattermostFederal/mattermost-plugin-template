@@ -19,7 +19,7 @@ hand. Documentation lives in:
 | `docs/RELEASING.md` | Conventional Commits, release-please, the release pipeline | `.github/workflows/release*.yml`, `.release-please-config.json` |
 | `docs/SECURITY.md` | SBOM, Grype, CodeQL, the security gate, signing | `.github/workflows/security.yml`, `.grype.yaml`, the security targets in `Makefile` |
 | `CLAUDE.md` | Architecture, conventions, build and CI summaries for agents | All of the above, in brief |
-| `public/**` (if present) | Static help pages served at `/plugins/<id>/public/**` | Whatever they document |
+| `public/help/*.html` | Built-in help served at `/plugins/<id>/public/help/`: overview with setup, settings and permissions (`docs.html`), `commands.html`, `agents.html`, `troubleshooting.html` | Slash subcommands, settings, MCP tools and user-facing replies; `server/help_docs_test.go` fails when they drift |
 
 `CHANGELOG.md` is **not** in scope: release-please owns it.
 
@@ -71,10 +71,11 @@ heading structure.
 
 | What changed | Files to update |
 |---|---|
-| New or renamed setting | `plugin.json` (`display_name`, `help_text`), and the settings section of `README.md` |
-| New or renamed slash subcommand | `README.md`, plus the subcommand list in the bare and unknown-subcommand replies in `server/command.go` |
+| New or renamed setting | `plugin.json` (`display_name`, `help_text`), the settings table in `public/help/docs.html`, and `README.md` |
+| New or renamed slash subcommand | `public/help/commands.html` (a summary row linking to a section with the subcommand as its `id`), `README.md` |
+| New or renamed MCP tool | `public/help/agents.html` and its full prefixed name in `public/help/troubleshooting.html` |
 | New HTTP route or webapp surface | `README.md` |
-| Changed user-facing message text | Anywhere that quotes it, verbatim |
+| Changed user-facing message text | Anywhere that quotes it, verbatim, and the list in `TestUserFacingRepliesAreQuotedVerbatim` |
 | New or changed `make` target | `README.md` or the `docs/` page that owns it, and the Build and test section of `CLAUDE.md` |
 | Enclave build change | `docs/ENCLAVE.md` and the Air-gapped section of `CLAUDE.md` |
 | Release or workflow change | `docs/RELEASING.md` or `docs/SECURITY.md`, and the matching section of `CLAUDE.md` |
