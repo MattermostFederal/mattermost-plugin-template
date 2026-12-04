@@ -164,6 +164,12 @@ func TestSettingsHeaderLinksToTheDocs(t *testing.T) {
 	require.Contains(t, manifest.SettingsSchema.Header, "/plugins/"+manifest.Id+helpDocsPath)
 }
 
+func TestFirstSettingHelpTextLinksToTheDocsBecauseTheRedesignedConsoleHidesTheHeader(t *testing.T) {
+	require.NotNil(t, manifest.SettingsSchema)
+	require.NotEmpty(t, manifest.SettingsSchema.Settings)
+	require.Contains(t, manifest.SettingsSchema.Settings[0].HelpText, "(/plugins/"+manifest.Id+helpDocsPath+")")
+}
+
 func TestHelpPagesAreSelfContained(t *testing.T) {
 	banned := []struct {
 		pattern *regexp.Regexp

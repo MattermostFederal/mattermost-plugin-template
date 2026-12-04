@@ -14,7 +14,7 @@ hand. Documentation lives in:
 | File | Covers | Kept in sync with |
 |---|---|---|
 | `README.md` | What the plugin does, how to build, deploy and use it, its slash commands and settings | The overall surface |
-| `plugin.json` `settings_schema` | The `display_name`, `help_text`, `header` and `footer` an admin reads in the System Console | `server/configuration.go` |
+| `plugin.json` `settings_schema` | The `display_name`, `help_text`, `header` and `footer` an admin reads in the System Console. The redesigned console does not render `header`, so the first setting's `help_text` carries the docs link | `server/configuration.go` |
 | `docs/ENCLAVE.md` | Air-gapped builds: `enclave-stage`, `enclave-bundle`, `enclave-preflight`, `OFFLINE` | The enclave section of `Makefile` |
 | `docs/RELEASING.md` | Conventional Commits, release-please, the release pipeline | `.github/workflows/release*.yml`, `.release-please-config.json` |
 | `docs/SECURITY.md` | SBOM, Grype, CodeQL, the security gate, signing | `.github/workflows/security.yml`, `.grype.yaml`, the security targets in `Makefile` |

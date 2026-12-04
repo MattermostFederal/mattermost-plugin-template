@@ -13,7 +13,7 @@ This is a minimal Mattermost plugin template. The server is written in Go and th
   - `mcp.go`, `mcp_tools.go` - the Agents MCP server behind the `EnableMCP` setting, started and stopped on activation and on every config change.
   - `help_docs_test.go` - checks `public/help/` against the code: every page linked, every anchor resolves, every subcommand, MCP tool and setting documented, user-facing replies quoted verbatim, and no remote assets.
 - `webapp/` - TypeScript/React webapp. Entry point is `src/index.tsx`. The `Plugin` class's `initialize()` method receives a `PluginRegistry` and Redux `Store` and is where components and hooks are registered. The header button calls the server's `hello` route through `src/client.ts` rather than computing its own answer.
-- `public/help/` - built-in help pages served at `/plugins/<id>/public/help/*.html`, linked from the System Console header (`settings_schema.header` in `plugin.json`) and from `/template help`. They must work offline: no scripts, CDNs, web fonts or remote images.
+- `public/help/` - built-in help pages served at `/plugins/<id>/public/help/*.html`, linked from the first setting's `help_text` in `plugin.json` and from `/template help`. The redesigned System Console plugin page does not render `settings_schema.header`, so the header link is only a fallback for older servers. They must work offline: no scripts, CDNs, web fonts or remote images.
 - `plugin.json` - plugin manifest. Generates `server/manifest.go` and `webapp/src/manifest.ts` at build time (both gitignored).
 - `build/` - build tooling from mattermost-plugin-starter-template (`setup.mk`, `custom.mk`, `manifest/`, `pluginctl/`).
 - `assets/` - plugin icon and other static assets bundled at the top level.

@@ -25,7 +25,7 @@ A minimal Mattermost plugin template with both server (Go) and webapp (TypeScrip
 ## Getting started
 
 1. Rename the plugin id and display name in `plugin.json` to match your new plugin,
-   including the docs link in `settings_schema.header`, the slash command trigger in
+   including the docs links in `settings_schema.header` and the first setting's `help_text`, the slash command trigger in
    `server/command.go`, and the names in `public/help/`. `make test` fails on any you
    miss that the help pages or MCP tool names depend on.
 2. Update the Go module path in `go.mod` from `github.com/MattermostFederal/mattermost-plugin-template` to your repo path.
