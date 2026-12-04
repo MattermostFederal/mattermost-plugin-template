@@ -153,6 +153,7 @@ func TestUserFacingRepliesAreQuotedVerbatim(t *testing.T) {
 		"Failed to run the hello command",
 		"Failed to answer the hello request",
 		"MCP registration unavailable",
+		"Offer tools to Agents is off.",
 		"Not ready.",
 	} {
 		require.Contains(t, docs, reply)

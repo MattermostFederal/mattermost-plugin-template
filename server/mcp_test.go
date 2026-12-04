@@ -246,8 +246,18 @@ func TestSyncMCPServerIsIdempotent(t *testing.T) {
 	require.Len(t, stub.registered, 1)
 }
 
-func TestMCPRefusesWhenTheServerIsNotReady(t *testing.T) {
+func TestMCPAnswersForbiddenWhileTheSettingIsOff(t *testing.T) {
 	p, _ := newTestPlugin(t)
+
+	w := serveMCP(p, http.MethodPost, agentsPluginID)
+
+	require.Equal(t, http.StatusForbidden, w.Code)
+	require.Contains(t, w.Body.String(), "Offer tools to Agents is off.")
+}
+
+func TestMCPAnswersUnavailableWhenOnButNotYetStarted(t *testing.T) {
+	p, _ := newTestPlugin(t)
+	p.setConfiguration(&configuration{EnableMCP: true})
 
 	w := serveMCP(p, http.MethodPost, agentsPluginID)
 
@@ -282,7 +292,8 @@ func TestMCPSubpathsRouteToTheServer(t *testing.T) {
 	w := httptest.NewRecorder()
 	p.ServeHTTP(&plugin.Context{}, w, r)
 
-	require.Equal(t, http.StatusServiceUnavailable, w.Code)
+	require.Equal(t, http.StatusForbidden, w.Code)
+	require.Contains(t, w.Body.String(), "Offer tools to Agents is off.")
 }
 
 func TestMCPListsTheHelloTool(t *testing.T) {

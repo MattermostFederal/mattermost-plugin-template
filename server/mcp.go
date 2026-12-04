@@ -109,6 +109,11 @@ func (p *Plugin) serveMCPIfMatch(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 
+	if !p.getConfiguration().EnableMCP {
+		http.Error(w, "Offer tools to Agents is off.", http.StatusForbidden)
+		return true
+	}
+
 	server := p.currentMCPServer()
 	if server == nil {
 		http.Error(w, "Not ready.", http.StatusServiceUnavailable)
