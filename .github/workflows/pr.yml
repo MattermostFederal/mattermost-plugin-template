@@ -45,6 +45,12 @@ jobs:
         run: make test
         timeout-minutes: 20
 
+      - name: Check backend coverage
+        run: make coverage-backend
+
+      - name: Check frontend coverage
+        run: make coverage-frontend
+
       - name: Build plugin
         run: make dist
 

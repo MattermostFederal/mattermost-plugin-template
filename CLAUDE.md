@@ -78,8 +78,11 @@ Before each release, re-run `security-review-all`, both test skills and
 
 ### Testing
 
-- The 90/80 thresholds are what the test skills require before they report
-  success. CI does not enforce them (`make test` has no coverage threshold).
+- `make coverage-backend` and `make coverage-frontend` fail below 90% overall
+  or 80% for any file (`COVERAGE_MIN_TOTAL`, `COVERAGE_MIN_FILE`), and `pr.yml`
+  runs both. The backend gate leaves out `server/main.go` and the generated
+  `server/manifest.go`; the frontend gate reads the merged unit and component
+  report.
 - The frontend uses Playwright only (`*.spec.ts` unit tests, `*.pw.tsx`
   component tests). Don't add Jest. Migrate any existing Jest suites to Playwright.
 - Test permissions and visibility, not only happy paths: a non-member, a
@@ -172,10 +175,10 @@ itself, based on the caller's identity.
 - `make dist` - build the plugin bundle
 - `make check-style` - lint both Go and webapp code
 - `make test` - run tests
-- `make coverage` - Go and webapp coverage (`coverage-backend`, `coverage-frontend`)
+- `make coverage` - the Go and webapp coverage gates (`coverage-backend`, `coverage-frontend`)
 - `make deploy` - build and deploy to a running Mattermost server
 
-Webapp coverage uses c8 over V8 data. Unit tests (`*.spec.ts`) run under c8 in Node; component tests (`*.pw.tsx`) run in Chromium, so `webapp/playwright/ct-coverage.ts` collects coverage through CDP and must be where they import `test` and `expect` from (eslint enforces it). Collection is skipped when `CI` is set, since it roughly doubles the run, so read coverage numbers from a local run. The fixture must keep every entry in a source map's `sources`: mappings index into that array, and dropping entries makes c8 silently report nothing.
+Webapp coverage uses c8 over V8 data. Unit tests (`*.spec.ts`) run under c8 in Node; component tests (`*.pw.tsx`) run in Chromium, so `webapp/playwright/ct-coverage.ts` collects coverage through CDP and must be where they import `test` and `expect` from (eslint enforces it). Collection runs only when `PW_CT_COVERAGE` is set, which `npm run test:pw-ct-coverage` does, so `make test` stays fast and the CI coverage gate still sees component coverage. The fixture must keep every entry in a source map's `sources`: mappings index into that array, and dropping entries makes c8 silently report nothing.
 
 ## Air-gapped (enclave) builds
 

@@ -41,6 +41,7 @@ make deploy
 - `make dist` - build the plugin bundle
 - `make check-style` - lint Go and webapp code
 - `make test` - run tests
+- `make coverage-backend`, `make coverage-frontend` - the 90% overall and 80% per-file coverage gates CI runs
 - `make deploy` - deploy to the Mattermost server specified by `MM_SERVICESETTINGS_SITEURL` and `MM_ADMIN_TOKEN`
 - `make enclave-bundle` - pack a self-contained tarball for air-gapped builds
 
@@ -66,7 +67,7 @@ scanning, and dependency updates for free.
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| `pr.yml` | PRs to `main` | Style checks, tests, and a bundle build |
+| `pr.yml` | PRs to `main` | Style checks, tests, the backend and frontend coverage gates, and a bundle build |
 | `security.yml` | PRs, push to `main`, weekly | SBOM + Grype CVE scan and CodeQL (Go + JS/TS), uploaded to Code Scanning |
 | `release-please.yml` | push to `main` | Maintains the Release PR (version bump + changelog) |
 | `release.yml` | `v*` tag | Full security-gated `make release`, then signs and publishes the GitHub Release from the `release` environment |
