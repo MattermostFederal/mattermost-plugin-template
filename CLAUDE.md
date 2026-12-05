@@ -99,6 +99,12 @@ it. Behavior must not differ between them. Move logic out of HTTP handlers
 into these operations where needed. Each operation enforces authorization
 itself, based on the caller's identity.
 
+Input limits live there too: text size, and the number of channels, users or
+other targets a request names. Trim and de-duplicate before counting, and
+refuse an over-limit request whole before doing any work. A limit enforced in
+one front end is missing from the others, and the MCP path is the one most
+likely to send a large input.
+
 ### Slash commands
 
 - Every plugin ships a slash command with subcommands, autocomplete and a
@@ -135,8 +141,8 @@ itself, based on the caller's identity.
   Pass it to the shared operation, which refuses `""`. Never read
   `Mattermost-User-Id` or `X-Mattermost-UserID` from headers in a tool.
 - In `ServeHTTP`, `serveMCPIfMatch` runs after the body cap and before any
-  route, method check or session check. Don't add an auth gate around it; `pluginmcp` refuses
-  callers other than the Agents plugin.
+  route, method check or session check. Don't add an auth gate around it;
+  `pluginmcp` refuses callers other than the Agents plugin.
 - Keep to about ten tools. Prefer one tool with union-typed arguments over
   several narrow ones.
 - Keep `ExposeExternal: false`. With `true`, the tools also join the Agents
@@ -162,6 +168,38 @@ itself, based on the caller's identity.
   without a session (a static page, a webhook) goes on the root mux on
   purpose, and carries no data.
 - Every request body is capped before anything reads it, `/mcp` included.
+
+### Mattermost API pitfalls
+
+Each of these cost a fix in a plugin built to this standard.
+
+- **Reading a public channel.** `HasPermissionToChannel` with
+  `PermissionReadChannelContent` answers false for a team member who never
+  joined a public channel, though Mattermost shows them its posts. For a public
+  channel (archived ones included), also accept `HasPermissionToTeam` with
+  `PermissionReadPublicChannel` on its team. Test a channel member, a team
+  member outside a public channel, a guest, a user who left a private channel,
+  and an archived channel.
+- **Deleting while paging the KV store.** `KV.ListKeys` pages by offset.
+  Deleting keys inside the scan shifts later keys left, and the next page skips
+  exactly as many. Collect every page first, then delete.
+- **Concurrent writes.** Two requests that load, change and save the same KV
+  record lose one write. Save with compare-and-set against the bytes that were
+  loaded (`KVSetWithOptions` with `Atomic` and `OldValue`), and answer a
+  conflict with 409. A hook has no caller to answer, so it reloads and decides
+  again, with a fixed number of attempts.
+- **Reaction hooks.** Don't re-read a post's reactions inside
+  `ReactionHasBeenAdded` or `ReactionHasBeenRemoved`. Mattermost serves them
+  from a cache or read replica, and a re-added reaction keeps its original
+  `CreateAt`. Judge each event by its own timestamps.
+- **Posts the plugin makes.** Side effects post as the plugin's bot, never as
+  the user who triggered them, so nothing lands in a channel that user cannot
+  post in. A bot post never fires `@all`, `@channel` or `@here`, and a user's
+  post fires them only with `PermissionUseChannelMentions`.
+- **Pages served without a session.** A page that must load without auth (a
+  pop-out window, for example) carries no data in its HTML. It fetches
+  everything from the authenticated API, and escapes every value it writes
+  into the DOM.
 
 ## Coding conventions
 
