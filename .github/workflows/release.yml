@@ -32,7 +32,7 @@ on:
         type: string
     # Least privilege: the caller passes only the signing secrets this
     # workflow uses (not `secrets: inherit`, which would forward all of them).
-    # Optional — release-sign is a no-op when they're unset.
+    # Optional: release-sign is a no-op when they're unset.
     secrets:
       PLUGIN_SIGNING_KEY:
         description: GPG private key used to sign the release bundle.
@@ -63,13 +63,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Check out the release tag explicitly — required on the
+          # Check out the release tag explicitly; it is required on the
           # workflow_call path, where the run's ref is main, not the tag.
           ref: ${{ env.RELEASE_TAG }}
           # action-gh-release generates notes from git history between
           # tags; the default depth-1 checkout makes those notes empty.
           fetch-depth: 0
-          # Don't leave the git token in the workspace — later steps run
+          # Don't leave the git token in the workspace; later steps run
           # third-party code (npm ci, playwright, Go builds) and this job
           # never pushes. action-gh-release uses GITHUB_TOKEN directly.
           persist-credentials: false
@@ -108,7 +108,7 @@ jobs:
         run: cd webapp && npx playwright install --with-deps chromium
 
       # Pre-install ClamAV and seed its DB so `make virus-scan` finds
-      # clamscan already present. freshclam is best-effort — the apt
+      # clamscan already present. freshclam is best-effort: the apt
       # package ships a baseline DB, so a failed update won't sink the
       # release.
       - name: Install ClamAV
@@ -118,7 +118,7 @@ jobs:
           sudo systemctl stop clamav-freshclam 2>/dev/null || true
           sudo freshclam || true
 
-      # The whole security-gated pipeline in one target — keeps CI and
+      # The whole security-gated pipeline in one target, which keeps CI and
       # local `make release` identical.
       - name: Build release (full security pipeline)
         run: make release
@@ -136,7 +136,7 @@ jobs:
           echo "bundle_name=${BUNDLE_NAME}" >> "$GITHUB_OUTPUT"
 
       # Push CodeQL findings to the Security tab for this release ref.
-      # Best-effort per-language — a webapp-only or server-only plugin
+      # Best-effort per-language: a webapp-only or server-only plugin
       # won't produce both SARIFs.
       - name: Upload Go CodeQL SARIF to code scanning
         if: always() && hashFiles('dist/codeql-go.sarif') != ''
@@ -218,7 +218,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          # Pin the target tag — on the workflow_call path github.ref is main,
+          # Pin the target tag: on the workflow_call path github.ref is main,
           # so the action's default (github.ref) would target the wrong ref.
           tag_name: ${{ env.RELEASE_TAG }}
           name: ${{ needs.build.outputs.plugin_name }} v${{ needs.build.outputs.plugin_version }}

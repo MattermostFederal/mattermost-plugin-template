@@ -50,7 +50,7 @@ make deploy
 The plugin builds with no network access. On a networked machine run
 `make enclave-bundle` to produce a self-contained tarball; inside the enclave,
 extract it and run `make dist`. Go modules are vendored and npm packages ship as
-a pre-populated cache — both generated at staging time, so plugins that never
+a pre-populated cache, both generated at staging time, so plugins that never
 target an enclave carry nothing extra.
 
 Prove any build is network-free with `make OFFLINE=1 dist`.
@@ -76,7 +76,7 @@ scanning, and dependency updates for free.
 ### Releasing
 
 Releases are automated with **release-please** driven by
-[Conventional Commits](https://www.conventionalcommits.org/) — you don't
+[Conventional Commits](https://www.conventionalcommits.org/); you don't
 hand-edit versions or the changelog. Commit `feat:`/`fix:` messages, merge the
 Release PR release-please keeps open, and the tag + GitHub Release are created
 for you.

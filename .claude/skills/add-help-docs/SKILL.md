@@ -82,8 +82,8 @@ heading structure.
 
 #### Rules
 
-1. **No em dashes, US spelling**, per `CLAUDE.md`. `check-style` does not lint
-   Markdown or JSON text, so check by eye.
+1. **No em dashes, US spelling**, per `CLAUDE.md`. `TestNoEmDashInTrackedFiles`
+   catches em dashes in any tracked file; check spelling by eye.
 2. **Preserve heading anchors.** Docs link into each other (`docs/ENCLAVE.md`
    and friends are linked from `CLAUDE.md`). If you must rename a heading,
    update every link to it.

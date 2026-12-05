@@ -190,20 +190,3 @@ func TestHelpPagesAreSelfContained(t *testing.T) {
 		}
 	}
 }
-
-func TestUserFacingTextUsesNoEmDash(t *testing.T) {
-	files := []string{"../plugin.json"}
-	for _, name := range append(append([]string(nil), helpPages...), "styles.css") {
-		files = append(files, filepath.Join(helpDir, name))
-	}
-
-	for _, file := range files {
-		data, err := os.ReadFile(file) // #nosec G304 -- fixed, repo-relative paths
-		require.NoError(t, err, file)
-		for _, form := range []string{"—", "&mdash;", "&#8212;", "&#x2014;"} {
-			if strings.Contains(string(data), form) {
-				t.Errorf("%s contains an em dash (%s); use a comma, a colon, a period or parentheses", file, form)
-			}
-		}
-	}
-}

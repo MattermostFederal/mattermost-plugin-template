@@ -207,6 +207,7 @@ Each of these cost a fix in a plugin built to this standard.
 - Don't add speculative features or abstractions. In this template repo itself, keep the plugin minimal and limit it to the shared standard.
 - Server: follow Mattermost plugin API conventions. Use `p.API.LogError`/`LogWarn`/`LogInfo` for logging.
 - Webapp: prefer functional React components with hooks.
+- Don't write the em dash character (U+2014) in any tracked file: code, comments, docs, workflows or commit-tracked text. `TestNoEmDashInTrackedFiles` in `server/hygiene_test.go` fails on the character and its three HTML entity forms. `CHANGELOG.md` is excluded because release-please writes it. Where code must match the character, write it as an escape.
 
 ## Build and test
 
@@ -226,18 +227,18 @@ Webapp coverage uses c8 over V8 data. Unit tests (`*.spec.ts`) run under c8 in N
 - `make enclave-bundle` (networked machine) produces a self-contained tarball;
   inside the enclave, `make dist` builds from it. `make enclave-preflight`
   checks the enclave has a new enough Go and Node.
-- `vendor/` and `build/enclave/` are **generated artifacts and gitignored** —
+- `vendor/` and `build/enclave/` are **generated artifacts and gitignored**:
   `make enclave-stage` produces them and the tarball carries them. Don't commit
   either: plugins that never target an enclave should carry no cost, and there
   is no vendor tree to drift from `go.mod`.
 - Offline mode auto-enables inside a shipped bundle, or explicitly via
-  `make OFFLINE=1 dist` — useful to prove a change didn't introduce a fetch. It
+  `make OFFLINE=1 dist`, useful to prove a change didn't introduce a fetch. It
   sets `GOFLAGS=-mod=vendor GOPROXY=off GOTOOLCHAIN=local` and installs npm
   packages from a staged cache with `--offline --ignore-scripts`.
 - Only the **plugin build** is supported offline. Lint, test and security
   targets download tooling and deliberately fail fast in offline mode.
 - Don't add a webapp `postinstall` step that downloads anything, and prefer Go
-  dependencies that vendor cleanly — both break the enclave build.
+  dependencies that vendor cleanly; both break the enclave build.
 
 ## Commits and releases
 
@@ -251,7 +252,7 @@ in [`docs/RELEASING.md`](docs/RELEASING.md); the essentials:
   `test:`/`refactor:`/`style:`/`build:`/`ci:` don't bump or appear in the
   changelog.
 - **Do not** hand-edit `plugin.json`'s `version` or `CHANGELOG.md` for a normal
-  release — release-please owns them via its Release PR. The version is seeded at
+  release; release-please owns them via its Release PR. The version is seeded at
   `0.1.0`.
 - A release ships when the maintainer merges the open "chore(main): release
   X.Y.Z" PR, which tags `vX.Y.Z` and fires `release.yml`.
@@ -265,7 +266,7 @@ throwaway server; keep that artifact a single `dist/*.tar.gz`). Server setup bey
 bundle goes in `.preview/` (`mattermost.env` for `MM_*` settings, `deploy.sh` run after
 install), which both the preview and `make deploy` apply; previews read it from the base
 branch, so changes reach them only after merge.
-Everything is reproducible locally through `make` — CI runs the same targets, so
+Everything is reproducible locally through `make`: CI runs the same targets, so
 verify changes with these before pushing:
 
 - `make check-style && make test` - what `pr.yml` gates on
@@ -281,4 +282,4 @@ process, the Code Scanning requirement, and release signing.
 
 GitHub Actions are pinned to full commit SHAs with a `# vX.Y.Z` comment. When
 adding or bumping an action, resolve the tag to its commit SHA and keep the
-comment accurate — don't use floating tags like `@v4`.
+comment accurate, and don't use floating tags like `@v4`.

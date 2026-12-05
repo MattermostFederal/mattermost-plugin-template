@@ -3,7 +3,7 @@
 # computes the next semver bump, updates plugin.json's version field and
 # CHANGELOG.md, and waits for you to merge when you're ready to ship.
 #
-# Merging that Release PR creates the v* tag, which fires release.yml —
+# Merging that Release PR creates the v* tag, which fires release.yml:
 # the full security-gated build + GitHub Release publish pipeline.
 #
 # Conventional commit prefixes driving the bump:
@@ -43,7 +43,7 @@ jobs:
   # Build + publish the release assets when release-please actually cut a
   # release. Its GITHUB_TOKEN-created tag can't trigger release.yml's
   # push:tags path (GitHub anti-recursion), so we call release.yml as a
-  # reusable workflow from within this human-merge-triggered run — no PAT or
+  # reusable workflow from within this human-merge-triggered run, with no PAT or
   # App token needed. Without this, releases were published with no bundle.
   publish:
     needs: release-please
@@ -54,7 +54,7 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
-    # Least privilege — pass only the signing secrets release.yml declares,
+    # Least privilege: pass only the signing secrets release.yml declares,
     # not `secrets: inherit` (which forwards every secret in the repo).
     secrets:
       PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
