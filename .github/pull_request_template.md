@@ -1,4 +1,4 @@
-<!-- PR template. Keep it tight — reviewers skip long preambles.
+<!-- PR template. Keep it tight; reviewers skip long preambles.
      Delete sections that don't apply rather than writing "N/A". -->
 
 ## Summary

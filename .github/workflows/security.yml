@@ -6,21 +6,21 @@
 # findings show up inline on the PR and in the Security tab.
 #
 # Everything runs through the same `make` targets the release pipeline
-# uses locally (make sbom / codeql-analyze / security-gate) — CI and a
+# uses locally (make sbom / codeql-analyze / security-gate), so CI and a
 # developer's `make release` stay in lock-step, so a green PR here means
 # a green release build.
 #
 # Build gates:
 #   - Grype:  findings uploaded to Code Scanning (SARIF) but do NOT block
-#             the PR — avoids dependabot deadlock on unfixable indirect deps
+#             the PR, which avoids dependabot deadlock on unfixable indirect deps
 #   - CodeQL: `make security-gate` fails on error-level SARIF findings
 #   - SARIF upload to Code Scanning: required, no bypass
 #
 # REQUIREMENT: GitHub Code Scanning must be enabled on the repo.
-#   - Public repos: free — Settings -> Code security and analysis
+#   - Public repos: free, under Settings -> Code security and analysis
 #   - Private repos: needs GitHub Advanced Security (paid)
 # Without it the SARIF upload fails and the workflow goes red. That is
-# intentional — security findings must reach the Security tab.
+# intentional: security findings must reach the Security tab.
 name: Security
 
 on:
@@ -29,7 +29,7 @@ on:
   pull_request:
   schedule:
     # Weekly re-run catches newly-disclosed CVEs even with no code
-    # changes — GHSA/NVD publish continuously, and a stable plugin
+    # changes: GHSA/NVD publish continuously, and a stable plugin
     # might otherwise go weeks between PRs.
     - cron: '0 6 * * 1'
 
@@ -79,7 +79,7 @@ jobs:
           retention-days: 30
 
       # Scan each SBOM with Grype and emit SARIF for Code Scanning.
-      # fail-build: false — findings surface in the Security tab via SARIF
+      # fail-build: false; findings surface in the Security tab via SARIF
       # upload but do not block the PR. This avoids dependabot PRs being
       # deadlocked by CVEs in indirect deps they can't directly fix.
       # Separate categories keep server vs webapp findings distinct.
@@ -201,7 +201,7 @@ jobs:
           key: codeql-cli-${{ runner.os }}-2.27.2
 
       # Runs codeql-go + codeql-js, writing dist/codeql-go.sarif and
-      # dist/codeql-js.sarif — the exact files `make security-gate` and
+      # dist/codeql-js.sarif, the exact files `make security-gate` and
       # the release bundle consume.
       - name: Run CodeQL analysis (Go + JS/TS)
         run: make codeql-analyze

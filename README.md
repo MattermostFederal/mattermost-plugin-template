@@ -25,7 +25,7 @@ A minimal Mattermost plugin template with both server (Go) and webapp (TypeScrip
 ## Getting started
 
 1. Rename the plugin id and display name in `plugin.json` to match your new plugin,
-   including the docs link in `settings_schema.header`, the slash command trigger in
+   including the docs links in `settings_schema.header` and the first setting's `help_text`, the slash command trigger in
    `server/command.go`, and the names in `public/help/`. `make test` fails on any you
    miss that the help pages or MCP tool names depend on.
 2. Update the Go module path in `go.mod` from `github.com/MattermostFederal/mattermost-plugin-template` to your repo path.
@@ -41,6 +41,7 @@ make deploy
 - `make dist` - build the plugin bundle
 - `make check-style` - lint Go and webapp code
 - `make test` - run tests
+- `make coverage-backend`, `make coverage-frontend` - the 90% overall and 80% per-file coverage gates CI runs
 - `make deploy` - deploy to the Mattermost server specified by `MM_SERVICESETTINGS_SITEURL` and `MM_ADMIN_TOKEN`
 - `make enclave-bundle` - pack a self-contained tarball for air-gapped builds
 
@@ -49,7 +50,7 @@ make deploy
 The plugin builds with no network access. On a networked machine run
 `make enclave-bundle` to produce a self-contained tarball; inside the enclave,
 extract it and run `make dist`. Go modules are vendored and npm packages ship as
-a pre-populated cache — both generated at staging time, so plugins that never
+a pre-populated cache, both generated at staging time, so plugins that never
 target an enclave carry nothing extra.
 
 Prove any build is network-free with `make OFFLINE=1 dist`.
@@ -66,7 +67,7 @@ scanning, and dependency updates for free.
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| `pr.yml` | PRs to `main` | Style checks, tests, and a bundle build |
+| `pr.yml` | PRs to `main` | Style checks, tests, the backend and frontend coverage gates, and a bundle build |
 | `security.yml` | PRs, push to `main`, weekly | SBOM + Grype CVE scan and CodeQL (Go + JS/TS), uploaded to Code Scanning |
 | `release-please.yml` | push to `main` | Maintains the Release PR (version bump + changelog) |
 | `release.yml` | `v*` tag | Full security-gated `make release`, then signs and publishes the GitHub Release from the `release` environment |
@@ -75,7 +76,7 @@ scanning, and dependency updates for free.
 ### Releasing
 
 Releases are automated with **release-please** driven by
-[Conventional Commits](https://www.conventionalcommits.org/) — you don't
+[Conventional Commits](https://www.conventionalcommits.org/); you don't
 hand-edit versions or the changelog. Commit `feat:`/`fix:` messages, merge the
 Release PR release-please keeps open, and the tag + GitHub Release are created
 for you.

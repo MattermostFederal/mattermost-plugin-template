@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"sync"
 
 	"github.com/mattermost/mattermost-plugin-agents/v2/external/pluginmcp"
@@ -18,6 +19,9 @@ type Plugin struct {
 	mcpServerLock sync.RWMutex
 	mcpServer     *pluginmcp.Server
 	mcpActive     bool
+
+	routerOnce sync.Once
+	router     http.Handler
 }
 
 func (p *Plugin) OnActivate() error {

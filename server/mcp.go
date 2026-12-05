@@ -84,7 +84,7 @@ func (p *Plugin) newMCPServer() (*pluginmcp.Server, error) {
 		PluginID:       manifest.Id,
 		Name:           manifest.Name + " MCP",
 		Path:           mcpPath,
-		ExposeExternal: true,
+		ExposeExternal: false,
 		Version:        manifest.Version,
 	})
 
@@ -107,6 +107,11 @@ func (p *Plugin) unregisterMCPServerBestEffort(server *pluginmcp.Server) {
 func (p *Plugin) serveMCPIfMatch(w http.ResponseWriter, r *http.Request) bool {
 	if r.URL.Path != mcpPath && !strings.HasPrefix(r.URL.Path, mcpPath+"/") {
 		return false
+	}
+
+	if !p.getConfiguration().EnableMCP {
+		http.Error(w, "Offer tools to Agents is off.", http.StatusForbidden)
+		return true
 	}
 
 	server := p.currentMCPServer()

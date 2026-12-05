@@ -14,7 +14,7 @@ hand. Documentation lives in:
 | File | Covers | Kept in sync with |
 |---|---|---|
 | `README.md` | What the plugin does, how to build, deploy and use it, its slash commands and settings | The overall surface |
-| `plugin.json` `settings_schema` | The `display_name`, `help_text`, `header` and `footer` an admin reads in the System Console | `server/configuration.go` |
+| `plugin.json` `settings_schema` | The `display_name`, `help_text`, `header` and `footer` an admin reads in the System Console. The redesigned console does not render `header`, so the first setting's `help_text` carries the docs link | `server/configuration.go` |
 | `docs/ENCLAVE.md` | Air-gapped builds: `enclave-stage`, `enclave-bundle`, `enclave-preflight`, `OFFLINE` | The enclave section of `Makefile` |
 | `docs/RELEASING.md` | Conventional Commits, release-please, the release pipeline | `.github/workflows/release*.yml`, `.release-please-config.json` |
 | `docs/SECURITY.md` | SBOM, Grype, CodeQL, the security gate, signing | `.github/workflows/security.yml`, `.grype.yaml`, the security targets in `Makefile` |
@@ -82,8 +82,8 @@ heading structure.
 
 #### Rules
 
-1. **No em dashes, US spelling**, per `CLAUDE.md`. `check-style` does not lint
-   Markdown or JSON text, so check by eye.
+1. **No em dashes, US spelling**, per `CLAUDE.md`. `TestNoEmDashInTrackedFiles`
+   catches em dashes in any tracked file; check spelling by eye.
 2. **Preserve heading anchors.** Docs link into each other (`docs/ENCLAVE.md`
    and friends are linked from `CLAUDE.md`). If you must rename a heading,
    update every link to it.

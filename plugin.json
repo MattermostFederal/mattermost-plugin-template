@@ -27,7 +27,7 @@
                 "display_name": "Offer tools to Agents",
                 "type": "bool",
                 "default": false,
-                "help_text": "When true, the Mattermost Agents plugin can call this plugin's tools on a user's behalf, with that user's permissions. Takes effect on save. Per-tool access is managed in the Agents plugin's System Console page."
+                "help_text": "When true, the Mattermost Agents plugin can call this plugin's tools on a user's behalf, with that user's permissions. Text an agent reads can steer which tools it calls, so require approval for any tool that changes data in the Tools tab of the Agents plugin's System Console page. Takes effect on save. See the [plugin documentation](/plugins/com.mattermost.plugin-template/public/help/docs.html) for setup, permissions, commands and troubleshooting."
             }
         ]
     }

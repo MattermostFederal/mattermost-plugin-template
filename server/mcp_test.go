@@ -246,8 +246,18 @@ func TestSyncMCPServerIsIdempotent(t *testing.T) {
 	require.Len(t, stub.registered, 1)
 }
 
-func TestMCPRefusesWhenTheServerIsNotReady(t *testing.T) {
+func TestMCPAnswersForbiddenWhileTheSettingIsOff(t *testing.T) {
 	p, _ := newTestPlugin(t)
+
+	w := serveMCP(p, http.MethodPost, agentsPluginID)
+
+	require.Equal(t, http.StatusForbidden, w.Code)
+	require.Contains(t, w.Body.String(), "Offer tools to Agents is off.")
+}
+
+func TestMCPAnswersUnavailableWhenOnButNotYetStarted(t *testing.T) {
+	p, _ := newTestPlugin(t)
+	p.setConfiguration(&configuration{EnableMCP: true})
 
 	w := serveMCP(p, http.MethodPost, agentsPluginID)
 
@@ -282,7 +292,8 @@ func TestMCPSubpathsRouteToTheServer(t *testing.T) {
 	w := httptest.NewRecorder()
 	p.ServeHTTP(&plugin.Context{}, w, r)
 
-	require.Equal(t, http.StatusServiceUnavailable, w.Code)
+	require.Equal(t, http.StatusForbidden, w.Code)
+	require.Contains(t, w.Body.String(), "Offer tools to Agents is off.")
 }
 
 func TestMCPListsTheHelloTool(t *testing.T) {
@@ -341,4 +352,35 @@ func TestMCPToolsLogAndHideALookupFailure(t *testing.T) {
 
 	require.True(t, result.IsError)
 	require.Equal(t, errToolFailed.Error(), resultText(t, result))
+}
+
+func TestMCPServerStaysOffTheAgentsExternalAggregate(t *testing.T) {
+	stubMCP(t)
+	var configs []pluginmcp.Config
+	origNewServer := mcpNewServer
+	mcpNewServer = func(api pluginmcp.PluginAPI, config pluginmcp.Config) *pluginmcp.Server {
+		configs = append(configs, config)
+		return origNewServer(api, config)
+	}
+	t.Cleanup(func() { mcpNewServer = origNewServer })
+
+	newMCPTestPlugin(t)
+
+	require.Len(t, configs, 1)
+	require.False(t, configs[0].ExposeExternal)
+}
+
+func TestMCPRefusesAnOversizedBody(t *testing.T) {
+	stubMCP(t)
+	p, _ := newMCPTestPlugin(t)
+	r := httptest.NewRequest(http.MethodPost, mcpPath, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":"`+strings.Repeat("x", maxRequestBodyBytes)+`"}}`))
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Accept", "application/json, text/event-stream")
+	r.Header.Set("Mattermost-Plugin-ID", agentsPluginID)
+	r.Header.Set("X-Mattermost-UserID", regularUserID)
+	w := httptest.NewRecorder()
+
+	p.ServeHTTP(&plugin.Context{}, w, r)
+
+	require.GreaterOrEqual(t, w.Code, http.StatusBadRequest, w.Body.String())
 }

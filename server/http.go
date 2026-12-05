@@ -8,7 +8,11 @@ import (
 	"github.com/pkg/errors"
 )
 
-const helloRoute = "/api/v1/hello"
+const (
+	apiPrefix           = "/api/v1"
+	helloRoute          = apiPrefix + "/hello"
+	maxRequestBodyBytes = 1 << 20
+)
 
 type helloResponse struct {
 	Message string `json:"message"`
@@ -19,31 +23,39 @@ type errorResponse struct {
 }
 
 func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
+
 	if p.serveMCPIfMatch(w, r) {
 		return
 	}
 
-	switch r.URL.Path {
-	case helloRoute:
-		p.handleHello(w, r)
-	default:
-		http.NotFound(w, r)
-	}
+	p.apiRouter().ServeHTTP(w, r)
+}
+
+func (p *Plugin) apiRouter() http.Handler {
+	p.routerOnce.Do(func() {
+		api := http.NewServeMux()
+		api.HandleFunc("GET "+helloRoute, p.handleHello)
+
+		root := http.NewServeMux()
+		root.Handle(apiPrefix+"/", requireUser(api))
+		p.router = root
+	})
+	return p.router
+}
+
+func requireUser(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Mattermost-User-Id") == "" {
+			writeJSON(w, http.StatusUnauthorized, errorResponse{Error: "Sign in to Mattermost first."})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (p *Plugin) handleHello(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		w.Header().Set("Allow", http.MethodGet)
-		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "Use GET."})
-		return
-	}
-
 	userID := r.Header.Get("Mattermost-User-Id")
-	if userID == "" {
-		writeJSON(w, http.StatusUnauthorized, errorResponse{Error: "Sign in to Mattermost first."})
-		return
-	}
-
 	message, err := p.hello(userID)
 	if errors.Is(err, errNotAuthorized) {
 		writeJSON(w, http.StatusForbidden, errorResponse{Error: "Only active users can do this."})
