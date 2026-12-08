@@ -34,7 +34,7 @@
             <li>Check that <strong>Offer tools to Agents</strong> is on, and that the Agents plugin is installed and enabled.</li>
             <li>In the Agents plugin's System Console page, open <strong>Tools</strong> and look for <code>com_mattermost_plugin-template__hello</code>.</li>
             <li>Search the server log for <code>MCP registration unavailable</code>. Registration retries in the background; re-saving this plugin's settings with the switch off and then on starts it again.</li>
-            <li>A request to the plugin's <code>/mcp</code> path answers <code>Not ready.</code> while the setting is off.</li>
+            <li>A request to the plugin's <code>/mcp</code> path answers <code>Offer tools to Agents is off.</code> (403) while the setting is off, and <code>Not ready.</code> (503) while it is on but the plugin has not finished starting.</li>
         </ul>
     </main>
 </div>

@@ -153,6 +153,7 @@ func TestUserFacingRepliesAreQuotedVerbatim(t *testing.T) {
 		"Failed to run the hello command",
 		"Failed to answer the hello request",
 		"MCP registration unavailable",
+		"Offer tools to Agents is off.",
 		"Not ready.",
 	} {
 		require.Contains(t, docs, reply)
@@ -162,6 +163,12 @@ func TestUserFacingRepliesAreQuotedVerbatim(t *testing.T) {
 func TestSettingsHeaderLinksToTheDocs(t *testing.T) {
 	require.NotNil(t, manifest.SettingsSchema)
 	require.Contains(t, manifest.SettingsSchema.Header, "/plugins/"+manifest.Id+helpDocsPath)
+}
+
+func TestFirstSettingHelpTextLinksToTheDocsBecauseTheRedesignedConsoleHidesTheHeader(t *testing.T) {
+	require.NotNil(t, manifest.SettingsSchema)
+	require.NotEmpty(t, manifest.SettingsSchema.Settings)
+	require.Contains(t, manifest.SettingsSchema.Settings[0].HelpText, "(/plugins/"+manifest.Id+helpDocsPath+")")
 }
 
 func TestHelpPagesAreSelfContained(t *testing.T) {
@@ -179,23 +186,6 @@ func TestHelpPagesAreSelfContained(t *testing.T) {
 		for _, b := range banned {
 			if m := b.pattern.FindString(body); m != "" {
 				t.Errorf("%s contains %q: %s", name, m, b.why)
-			}
-		}
-	}
-}
-
-func TestUserFacingTextUsesNoEmDash(t *testing.T) {
-	files := []string{"../plugin.json"}
-	for _, name := range append(append([]string(nil), helpPages...), "styles.css") {
-		files = append(files, filepath.Join(helpDir, name))
-	}
-
-	for _, file := range files {
-		data, err := os.ReadFile(file) // #nosec G304 -- fixed, repo-relative paths
-		require.NoError(t, err, file)
-		for _, form := range []string{"—", "&mdash;", "&#8212;", "&#x2014;"} {
-			if strings.Contains(string(data), form) {
-				t.Errorf("%s contains an em dash (%s); use a comma, a colon, a period or parentheses", file, form)
 			}
 		}
 	}

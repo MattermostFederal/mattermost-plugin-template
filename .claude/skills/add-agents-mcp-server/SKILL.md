@@ -180,7 +180,7 @@ func (p *Plugin) ensureMCPServer() error {
         PluginID:       manifest.Id,
         Name:           manifest.Name + " MCP",
         Path:           mcpPath,
-        ExposeExternal: true,
+        ExposeExternal: false,
         Version:        manifest.Version,
     })
 
@@ -348,7 +348,11 @@ import (
     "github.com/mattermost/mattermost/server/public/plugin"
 )
 
+const maxRequestBodyBytes = 1 << 20
+
 func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Request) {
+    r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
+
     if p.serveMCPIfMatch(w, r) {
         return
     }
@@ -357,8 +361,11 @@ func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Req
 }
 ```
 
-If the plugin already has a `ServeHTTP`, add the match to it instead, **before
-any method restriction and before any session check**. MCP is a POST transport,
+Cap the body before the match: the helper reads the whole request body, and
+nothing upstream limits it.
+
+If the plugin already has a `ServeHTTP`, add the match to it instead, **after
+the body cap but before any method restriction and before any session check**. MCP is a POST transport,
 so a match placed below a GET-only refusal is answered with 405. A plugin
 request carries no user session, so a match placed below a
 `Mattermost-User-ID` check is refused, or redirected to login, which an MCP
@@ -496,7 +503,8 @@ type Config struct {
 - **`ExposeExternal` vs admin `Enabled`.** Each register POST sends
   `expose_external` from `Config`. Admins still control the server's `Enabled`
   state and per-tool policy in the Agents console, and those survive
-  re-registration.
+  re-registration. Keep it `false` unless the plugin's `CLAUDE.md` records a
+  reviewed decision to offer the tools to MCP clients outside Mattermost.
 - **No webapp half.** MCP is server-only.
 
 ## Troubleshooting

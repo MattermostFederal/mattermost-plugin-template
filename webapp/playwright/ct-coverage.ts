@@ -6,7 +6,7 @@ import * as path from 'path';
 const WEBAPP_ROOT = path.resolve(__dirname, '..');
 const COVERAGE_DIR = path.join(WEBAPP_ROOT, '.v8-ct-coverage');
 
-const COLLECT_COVERAGE = !process.env.CI;
+const COLLECT_COVERAGE = Boolean(process.env.PW_CT_COVERAGE);
 
 function absolutizeSourceMap(mapJson: string): Record<string, unknown> {
     const map = JSON.parse(mapJson);
