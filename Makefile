@@ -584,12 +584,12 @@ ifneq ($(HAS_WEBAPP),)
 	cd webapp && $(NPM) run test;
 endif
 
-## Gates server coverage at COVERAGE_MIN_TOTAL overall and COVERAGE_MIN_FILE per file, leaving out main.go and the generated manifest.go.
+## Runs every Go test with the race detector, then gates server coverage at COVERAGE_MIN_TOTAL overall and COVERAGE_MIN_FILE per file, leaving out build/, main.go and the generated manifest.go.
 .PHONY: coverage-backend
 coverage-backend: apply
 ifneq ($(HAS_SERVER),)
-	$(GO) test $(GO_TEST_FLAGS) -coverprofile=server/coverage.txt ./server/...
-	@grep -vE '/server/(manifest|main)\.go:' server/coverage.txt > server/coverage.gated.txt
+	$(GO) test $(GO_TEST_FLAGS) -coverprofile=server/coverage.txt ./...
+	@grep -E '^mode:|/server/' server/coverage.txt | grep -vE '/server/(manifest|main)\.go:' > server/coverage.gated.txt
 	@$(GO) tool cover -func=server/coverage.gated.txt
 	@echo
 	@awk -v min_total='$(COVERAGE_MIN_TOTAL)' -v min_file='$(COVERAGE_MIN_FILE)' ' \

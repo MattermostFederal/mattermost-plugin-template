@@ -79,10 +79,11 @@ Before each release, re-run `security-review-all`, both test skills and
 ### Testing
 
 - `make coverage-backend` and `make coverage-frontend` fail below 90% overall
-  or 80% for any file (`COVERAGE_MIN_TOTAL`, `COVERAGE_MIN_FILE`), and `pr.yml`
-  runs both. The backend gate leaves out `server/main.go` and the generated
-  `server/manifest.go`; the frontend gate reads the merged unit and component
-  report.
+  or 80% for any file (`COVERAGE_MIN_TOTAL`, `COVERAGE_MIN_FILE`). `pr.yml`
+  runs both in place of `make test`, so each suite runs once. The backend
+  target runs every Go test (`./...`, with `-race`) but gates only `server/`,
+  leaving out `server/main.go` and the generated `server/manifest.go`; the
+  frontend gate reads the merged unit and component report.
 - The frontend uses Playwright only (`*.spec.ts` unit tests, `*.pw.tsx`
   component tests). Don't add Jest. Migrate any existing Jest suites to Playwright.
 - Test permissions and visibility, not only happy paths: a non-member, a
@@ -269,7 +270,7 @@ branch, so changes reach them only after merge.
 Everything is reproducible locally through `make`: CI runs the same targets, so
 verify changes with these before pushing:
 
-- `make check-style && make test` - what `pr.yml` gates on
+- `make check-style && make coverage` - what `pr.yml` gates on (`make test` runs the same suites without the coverage gates)
 - `make sbom-audit` - dependency CVE scan (fails on HIGH/CRITICAL)
 - `make govulncheck` - reachable Go vulnerability scan (fails on any)
 - `make codeql-analyze && make security-gate` - static analysis + finding gate

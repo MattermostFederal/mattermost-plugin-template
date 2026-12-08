@@ -41,15 +41,13 @@ jobs:
       - name: Install Playwright browsers
         run: cd webapp && npx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: make test
+      - name: Run tests and check backend coverage
+        run: make coverage-backend
         timeout-minutes: 20
 
-      - name: Check backend coverage
-        run: make coverage-backend
-
-      - name: Check frontend coverage
+      - name: Run tests and check frontend coverage
         run: make coverage-frontend
+        timeout-minutes: 20
 
       - name: Build plugin
         run: make dist
