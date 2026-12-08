@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -382,5 +383,6 @@ func TestMCPRefusesAnOversizedBody(t *testing.T) {
 
 	p.ServeHTTP(&plugin.Context{}, w, r)
 
-	require.GreaterOrEqual(t, w.Code, http.StatusBadRequest, w.Body.String())
+	require.Equal(t, http.StatusRequestEntityTooLarge, w.Code, w.Body.String())
+	require.Contains(t, w.Body.String(), "exceeds "+strconv.Itoa(maxRequestBodyBytes)+" bytes", "the 413 must come from the plugin's cap, not the SDK's larger default")
 }
