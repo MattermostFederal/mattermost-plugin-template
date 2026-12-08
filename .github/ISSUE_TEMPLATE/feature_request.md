@@ -9,7 +9,7 @@ assignees: ''
 ## Problem
 
 <!-- The friction or gap you're hitting. Describe the situation,
-     not the feature you want — that goes in the next section. -->
+     not the feature you want; that goes in the next section. -->
 
 ## Proposed behavior
 

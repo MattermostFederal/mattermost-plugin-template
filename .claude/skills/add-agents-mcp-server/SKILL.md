@@ -28,19 +28,34 @@ the slash command does.
 - `server/command.go`: the existing operations a tool should reuse.
 - `server/configuration.go`: the settings pattern, if this ships behind a switch.
 
+## Already wired in the template
+
+The template ships the MCP server: `server/mcp.go` (lifecycle behind the
+`EnableMCP` setting, started on activation and re-synced on every config
+change), `server/mcp_tools.go` (one `hello` tool over the shared operation in
+`server/hello.go`), the `/mcp` match at the top of `ServeHTTP` in
+`server/http.go`, `OnDeactivate` in `server/plugin.go`, and the tests in
+`server/mcp_test.go`. In a plugin created from it, skip Phases 1 to 3 and 5
+to 7 and go straight to **Phase 4** to add tools for the plugin's real
+operations, then Phase 9 (tests), Phase 10 (docs: `public/help/agents.html`
+and `troubleshooting.html`, which `server/help_docs_test.go` checks against the
+registered tools) and Phase 11. Use the phases below in full only for an older
+plugin that predates this, and compare against the template's files rather
+than the sketches.
+
 ## Prerequisites
 
 Confirm these still hold before starting:
 
 - **`min_server_version`** is `11.8.0` in `plugin.json`, above the `11.3` the
   helper's `Plugin.PluginHTTPStream` needs. No bump required.
-- **Go** is `1.26.10` in the single root `go.mod`. There is no `server/go.mod`;
+- **Go** is `1.26.11` in the single root `go.mod`. There is no `server/go.mod`;
   the module is `github.com/MattermostFederal/mattermost-plugin-template`
   and everything under `server/` is `package main`. If this plugin was created
   from the template and renamed, use its own module path and id throughout.
 - **The plugin id** is `com.mattermost.plugin-template`, reverse-DNS and free
   of `__`. Double-underscore is the namespace separator on the Agents side.
-- **There is no `ServeHTTP` yet.** Phase 6 adds one.
+- **`ServeHTTP` may already exist.** If it does, add the `/mcp` match to it as Phase 6 describes.
 - **There is no `pluginapi` client.** Tool handlers call `p.API` directly.
 
 No `plugin.json` changes are required for MCP itself. A switch (Phase 7) is a
@@ -165,7 +180,7 @@ func (p *Plugin) ensureMCPServer() error {
         PluginID:       manifest.Id,
         Name:           manifest.Name + " MCP",
         Path:           mcpPath,
-        ExposeExternal: true,
+        ExposeExternal: false,
         Version:        manifest.Version,
     })
 
@@ -313,7 +328,7 @@ func (p *Plugin) OnDeactivate() error {
 }
 ```
 
-There is no `OnDeactivate` in the template today. Adding one for
+If the plugin has no `OnDeactivate` yet, adding one for
 `unregisterMCPServerBestEffort` is fine; keep it unconditional so a failure
 elsewhere does not leave a stale registration on the Agents side.
 
@@ -333,7 +348,11 @@ import (
     "github.com/mattermost/mattermost/server/public/plugin"
 )
 
+const maxRequestBodyBytes = 1 << 20
+
 func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Request) {
+    r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
+
     if p.serveMCPIfMatch(w, r) {
         return
     }
@@ -342,8 +361,11 @@ func (p *Plugin) ServeHTTP(_ *plugin.Context, w http.ResponseWriter, r *http.Req
 }
 ```
 
-If the plugin already has a `ServeHTTP`, add the match to it instead, **before
-any method restriction and before any session check**. MCP is a POST transport,
+Cap the body before the match: the helper reads the whole request body, and
+nothing upstream limits it.
+
+If the plugin already has a `ServeHTTP`, add the match to it instead, **after
+the body cap but before any method restriction and before any session check**. MCP is a POST transport,
 so a match placed below a GET-only refusal is answered with 405. A plugin
 request carries no user session, so a match placed below a
 `Mattermost-User-ID` check is refused, or redirected to login, which an MCP
@@ -481,7 +503,8 @@ type Config struct {
 - **`ExposeExternal` vs admin `Enabled`.** Each register POST sends
   `expose_external` from `Config`. Admins still control the server's `Enabled`
   state and per-tool policy in the Agents console, and those survive
-  re-registration.
+  re-registration. Keep it `false` unless the plugin's `CLAUDE.md` records a
+  reviewed decision to offer the tools to MCP clients outside Mattermost.
 - **No webapp half.** MCP is server-only.
 
 ## Troubleshooting

@@ -92,6 +92,8 @@ endif
 
 GOPATH ?= $(shell go env GOPATH)
 GO_TEST_FLAGS ?= -race
+COVERAGE_MIN_TOTAL ?= 90
+COVERAGE_MIN_FILE ?= 80
 GO_BUILD_FLAGS ?=
 
 ifneq ($(OFFLINE),)
@@ -582,23 +584,47 @@ ifneq ($(HAS_WEBAPP),)
 	cd webapp && $(NPM) run test;
 endif
 
-## Prints Go code coverage summary to terminal.
+## Runs every Go test with the race detector, then gates server coverage at COVERAGE_MIN_TOTAL overall and COVERAGE_MIN_FILE per file, leaving out build/, main.go and the generated manifest.go.
 .PHONY: coverage-backend
 coverage-backend: apply
 ifneq ($(HAS_SERVER),)
-	$(GO) test $(GO_TEST_FLAGS) -coverprofile=server/coverage.txt ./server/...
-	$(GO) tool cover -func=server/coverage.txt
+	$(GO) test $(GO_TEST_FLAGS) -coverprofile=server/coverage.txt ./...
+	@grep -E '^mode:|/server/' server/coverage.txt | grep -vE '/server/(manifest|main)\.go:' > server/coverage.gated.txt
+	@$(GO) tool cover -func=server/coverage.gated.txt
+	@echo
+	@awk -v min_total='$(COVERAGE_MIN_TOTAL)' -v min_file='$(COVERAGE_MIN_FILE)' ' \
+		function numeric(v) { return v ~ /^[0-9]+(\.[0-9]+)?$$/ } \
+		BEGIN { if (!numeric(min_total) || !numeric(min_file)) { print "COVERAGE_MIN_TOTAL and COVERAGE_MIN_FILE must be numbers"; bad = 1; exit 2 } } \
+		NR > 1 { stmts[$$1] = $$2; if ($$3 > 0) hit[$$1] = 1 } \
+		END { \
+			if (bad) exit 2; \
+			for (b in stmts) { split(b, a, ":"); n[a[1]] += stmts[b]; all += stmts[b]; if (b in hit) { c[a[1]] += stmts[b]; covered += stmts[b] } } \
+			printf "Per-file statement coverage (floor %s%%):\n", min_file; \
+			for (f in n) { if (n[f] == 0) continue; pct = 100 * c[f] / n[f]; if (pct < min_file + 0) below++; printf "%s %5.1f%%  %s\n", (pct < min_file + 0) ? "BELOW" : "ok   ", pct, f | "sort -k2 -n" } \
+			close("sort -k2 -n"); \
+			total = all ? 100 * covered / all : 0; \
+			print ""; \
+			if (total < min_total + 0) printf "FAIL: overall coverage %.1f%% is below the %s%% gate\n", total, min_total; \
+			else printf "PASS: overall coverage %.1f%% meets the %s%% gate\n", total, min_total; \
+			if (below > 0) printf "FAIL: %d file(s) below the %s%% per-file floor\n", below, min_file; \
+			else printf "PASS: no file below the %s%% per-file floor\n", min_file; \
+			exit (total < min_total + 0 || below > 0) \
+		}' server/coverage.gated.txt
 endif
 
-## Prints frontend code coverage summary to terminal.
+## Gates webapp line coverage, unit and component tests merged, at COVERAGE_MIN_TOTAL overall and COVERAGE_MIN_FILE per file.
 .PHONY: coverage-frontend
 coverage-frontend: apply webapp/node_modules
 ifneq ($(HAS_WEBAPP),)
+	@awk -v min_total='$(COVERAGE_MIN_TOTAL)' -v min_file='$(COVERAGE_MIN_FILE)' 'BEGIN { \
+		if (min_total !~ /^[0-9]+(\.[0-9]+)?$$/ || min_file !~ /^[0-9]+(\.[0-9]+)?$$/) { print "COVERAGE_MIN_TOTAL and COVERAGE_MIN_FILE must be numbers"; exit 2 } }'
 	cd webapp && $(NPM) run test:coverage
 	cd webapp && $(NPM) run test:pw-ct-coverage
 	@echo ""
 	@echo "=== Merged Coverage (unit + component) ==="
 	cd webapp && $(NPM) run test:coverage-merged
+	cd webapp && npx --no -- c8 report --config=c8.json --temp-directory=.v8-merged-coverage --reports-dir=coverage-merged --reporter=text-summary --check-coverage --lines $(COVERAGE_MIN_TOTAL)
+	cd webapp && npx --no -- c8 report --config=c8.json --temp-directory=.v8-merged-coverage --reports-dir=coverage-merged --reporter=text-summary --check-coverage --per-file --lines $(COVERAGE_MIN_FILE)
 endif
 
 ## Prints code coverage summary for both backend and frontend.
@@ -865,7 +891,7 @@ install-govulncheck: require-network
 
 ## Scan the server for known Go vulnerabilities its code actually reaches (fails on any)
 .PHONY: govulncheck
-govulncheck: install-govulncheck
+govulncheck: apply install-govulncheck
 ifneq ($(HAS_SERVER),)
 	@echo "Scanning server code for reachable Go vulnerabilities..."
 	$(GOBIN)/govulncheck ./server/...
@@ -897,15 +923,17 @@ install-codeql: require-network
 		echo "CodeQL CLI already installed"; \
 	fi
 
+# Build from the repo root so the go.mod there pins dependency versions:
+# autobuild from server/ finds no go.mod and resolves every import to latest.
 ## Run CodeQL analysis on Go code
 .PHONY: codeql-go
-codeql-go: install-codeql
+codeql-go: apply install-codeql
 ifneq ($(HAS_SERVER),)
 	@echo "Running CodeQL analysis on Go code..."
 	@rm -rf $(CODEQL_DB_DIR)/go
 	@mkdir -p $(CODEQL_DB_DIR)/go
 	@mkdir -p dist
-	$(CODEQL) database create $(CODEQL_DB_DIR)/go --language=go --source-root=server --overwrite
+	$(CODEQL) database create $(CODEQL_DB_DIR)/go --language=go --source-root=. --command='$(GO) build -buildvcs=false -o /dev/null ./server/...' --overwrite
 	$(CODEQL) database analyze $(CODEQL_DB_DIR)/go --format=sarif-latest --output=dist/codeql-go.sarif -- codeql/go-queries
 	@echo "Go CodeQL results: dist/codeql-go.sarif"
 endif

@@ -5,9 +5,9 @@ needs is either vendored into the repository or staged into a bundle beforehand.
 
 The workflow has two halves:
 
-1. **On a networked machine** — `make enclave-bundle` produces a single
+1. **On a networked machine**: `make enclave-bundle` produces a single
    self-contained tarball.
-2. **Inside the enclave** — extract it and run `make dist`. Nothing is fetched.
+2. **Inside the enclave**: extract it and run `make dist`. Nothing is fetched.
 
 ```
 networked machine                    enclave
@@ -36,7 +36,7 @@ provide:
 
 | Requirement | Version | Why |
 |---|---|---|
-| Go | the version in `go.mod` (currently **1.26.10**) or newer | Offline builds set `GOTOOLCHAIN=local`, which forbids downloading a toolchain. Go would otherwise fetch the exact version named in `go.mod` from the module proxy. |
+| Go | the version in `go.mod` (currently **1.26.11**) or newer | Offline builds set `GOTOOLCHAIN=local`, which forbids downloading a toolchain. Go would otherwise fetch the exact version named in `go.mod` from the module proxy. |
 | Node.js | the major version in `.nvmrc` | Several dependencies declare `engines: node >= 22`. |
 | npm | ships with Node | Installs from the staged cache. |
 | GNU make, tar | any recent | Build driver and packaging. |
@@ -44,7 +44,7 @@ provide:
 `make enclave-preflight` verifies all of the above and reports exactly what is
 missing. Run it first.
 
-## Step 1 — stage and bundle (networked machine)
+## Step 1: stage and bundle (networked machine)
 
 ```bash
 make enclave-bundle
@@ -55,9 +55,9 @@ source tree, the vendored Go modules, and a pre-populated npm cache.
 
 Two sub-steps run underneath, and can be invoked separately:
 
-- `make enclave-stage` — vendors Go modules into `vendor/` and populates
+- `make enclave-stage` vendors Go modules into `vendor/` and populates
   `build/enclave/npm-cache`.
-- the packaging step — copies the tree into `dist/enclave/` and tars it.
+- the packaging step copies the tree into `dist/enclave/` and tars it.
 
 ### Cross-platform npm binaries
 
@@ -84,7 +84,7 @@ make enclave-bundle ENCLAVE_NPM_PLATFORMS="linux/x64/glibc"
 > least as new as the one that generated the lockfile, and never commit a
 > `package-lock.json` whose only change is dropping `libc` entries.
 
-## Step 2 — build (inside the enclave)
+## Step 2: build (inside the enclave)
 
 ```bash
 tar -xzf <plugin-id>-<version>-enclave.tar.gz
@@ -126,7 +126,7 @@ in an enclave**. Playwright browsers are a `make test` dependency and are never
 needed to build the plugin.
 
 Note that the `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` environment variable does *not*
-help here — it is only honoured by the Playwright package's own postinstall, not
+help here: it is only honoured by the Playwright package's own postinstall, not
 by an explicit `playwright install` invocation. `--ignore-scripts` is what
 actually prevents it.
 
@@ -158,11 +158,11 @@ audits a 600k-line vendor diff. Staging regenerates the tree from `go.sum`-
 verified modules every time, and the resulting bundle can be checksummed and
 signed (`make release-checksum`, `make release-sign`).
 
-The practical consequence: **a bare `git clone` cannot build offline** — you need
+The practical consequence: **a bare `git clone` cannot build offline**; you need
 the bundle. Reaching your git host does not change that: `/vendor/` and
 `build/enclave/` are both gitignored, so a clone carries neither the Go modules
 nor the npm cache an offline build resolves against. The enclave has to receive
-the bundle — or the same staged artifacts — from an approved artifact source.
+the bundle (or the same staged artifacts) from an approved artifact source.
 
 There is nothing to keep in sync. `make enclave-stage` always regenerates from
 whatever `go.mod` and `package-lock.json` currently say, so a bundle is
@@ -170,8 +170,8 @@ consistent by construction. Just re-run it after a dependency change.
 
 Forget to, and `make enclave-preflight` says so. It records the hash of the
 `package-lock.json` each cache was staged from and compares it, because a stale
-cache is otherwise indistinguishable from a good one — the directory is there,
-full of tarballs — right up until the offline build dies with `ENOTCACHED` on
+cache is otherwise indistinguishable from a good one: the directory is there,
+full of tarballs, right up until the offline build dies with `ENOTCACHED` on
 whichever dependency moved. Better to learn that on the staging machine than
 after carrying a bundle into the enclave.
 
@@ -192,7 +192,7 @@ docker run --rm --network none \
 
 ## Troubleshooting
 
-**`go: go.mod requires go >= 1.26.10 (running go X.Y.Z; GOTOOLCHAIN=local)`**
+**`go: go.mod requires go >= 1.26.11 (running go X.Y.Z; GOTOOLCHAIN=local)`**
 The enclave's Go is older than `go.mod` requires. Install a newer Go; the build
 will not download one.
 

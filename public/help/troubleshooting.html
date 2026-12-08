@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troubleshooting (Plugin Template)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Plugin Template</h2>
+        <nav>
+            <a href="docs.html">Overview</a>
+            <a href="commands.html">Slash commands</a>
+            <a href="agents.html">AI agents</a>
+            <a href="troubleshooting.html" class="active">Troubleshooting</a>
+        </nav>
+    </aside>
+    <main class="content">
+        <h1>Troubleshooting</h1>
+
+        <h2 id="command-missing">The /template command is not listed</h2>
+        <p>The plugin is not enabled, or failed to start. Check <strong>System Console &gt; Plugins &gt; Plugin Management</strong>, and look in the server log for <code>failed to register the slash command</code>.</p>
+
+        <h2 id="not-authorized">"Only signed-in, active users can run this command."</h2>
+        <p>The account that ran the command is deactivated or could not be found. The header button reports the same refusal as <code>Only active users can do this.</code></p>
+
+        <h2 id="something-went-wrong">"Something went wrong. Try again, or ask a System Admin to check the server logs."</h2>
+        <p>The server could not look up the user. Search the server log for <code>Failed to run the hello command</code> or <code>Failed to answer the hello request</code>; the entry includes the user id and the underlying error.</p>
+
+        <h2 id="agents">An agent cannot see the tools</h2>
+        <ul>
+            <li>Check that <strong>Offer tools to Agents</strong> is on, and that the Agents plugin is installed and enabled.</li>
+            <li>In the Agents plugin's System Console page, open <strong>Tools</strong> and look for <code>com_mattermost_plugin-template__hello</code>.</li>
+            <li>Search the server log for <code>MCP registration unavailable</code>. Registration retries in the background; re-saving this plugin's settings with the switch off and then on starts it again.</li>
+            <li>A request to the plugin's <code>/mcp</code> path answers <code>Offer tools to Agents is off.</code> (403) while the setting is off, and <code>Not ready.</code> (503) while it is on but the plugin has not finished starting.</li>
+        </ul>
+    </main>
+</div>
+</body>
+</html>
