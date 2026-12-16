@@ -37,7 +37,7 @@ func TestAutocompleteListsEveryDispatchedSubcommand(t *testing.T) {
 		triggers = append(triggers, sub.Trigger)
 		require.NotEmpty(t, sub.HelpText, sub.Trigger)
 	}
-	require.Equal(t, []string{"hello", "help"}, triggers)
+	require.Equal(t, []string{"hello", "help", "docs"}, triggers)
 }
 
 func TestBareCommandAndHelpReplyWithTheSameHelpText(t *testing.T) {

@@ -29,6 +29,7 @@ func getAutocompleteData() *model.AutocompleteData {
 	root := model.NewAutocompleteData(commandTrigger, "[subcommand]", manifest.Name+" commands")
 	root.AddCommand(model.NewAutocompleteData("hello", "", "Get a greeting from the plugin"))
 	root.AddCommand(model.NewAutocompleteData("help", "", "List the subcommands and link to the documentation"))
+	root.AddCommand(model.NewAutocompleteData("docs", "", "Open the self-hosted documentation"))
 	return root
 }
 
@@ -43,6 +44,8 @@ func (p *Plugin) ExecuteCommand(_ *plugin.Context, args *model.CommandArgs) (*mo
 		return p.executeHello(args, fields[2:]), nil
 	case "help":
 		return ephemeralResponse(helpText(args.SiteURL)), nil
+	case "docs":
+		return ephemeralResponse(docsLinkText(args.SiteURL)), nil
 	default:
 		return ephemeralResponse(fmt.Sprintf("Unknown subcommand. Run `/%s help` to see the subcommands.", commandTrigger)), nil
 	}
@@ -77,6 +80,11 @@ func helpText(siteURL string) string {
 
 func docsURL(siteURL string) string {
 	return strings.TrimRight(siteURL, "/") + "/plugins/" + manifest.Id + helpDocsPath
+}
+
+// docsLinkText is a markdown link, not GotoLocation: same-origin /plugins/... URLs are React routes.
+func docsLinkText(siteURL string) string {
+	return fmt.Sprintf("**%s documentation**\n\n[Open the self-hosted guide](%s) (opens in a new tab).", manifest.Name, docsURL(siteURL))
 }
 
 func ephemeralResponse(text string) *model.CommandResponse {

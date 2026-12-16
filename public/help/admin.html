@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Guide (Plugin Template)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>Plugin Template</h2>
+            <span class="version">Self-hosted documentation</span>
+        </div>
+        <nav>
+            <a href="docs.html">Overview</a>
+            <a href="commands.html">Slash commands</a>
+            <a href="agents.html">AI agents</a>
+            <a href="troubleshooting.html">Troubleshooting</a>
+            <a href="admin.html" class="active">Admin guide</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <div class="breadcrumb">
+            <span>Docs</span>
+            <span class="separator">/</span>
+            Admin guide
+        </div>
+
+        <h1>Admin guide</h1>
+        <p class="tagline">
+            Install, configure, and troubleshoot the plugin from the Mattermost System Console.
+        </p>
+
+        <h2>1. Install and enable</h2>
+        <p>
+            Upload the plugin bundle under <strong>System Console &gt; Plugins &gt; Plugin Management</strong>, enable it, then open the plugin settings page.
+        </p>
+
+        <h2>2. System Console documentation banner</h2>
+        <p>
+            The banner at the top of the plugin's System Console page is registered as a custom setting (<code>DocsBanner</code> in <code>plugin.json</code> and <code>webapp/src/DocsBanner.tsx</code>).
+            Add or rename quick-jump pills in <code>GUIDE_LINKS</code> as you add pages under <code>public/help/</code>.
+        </p>
+    </main>
+</div>
+</body>
+</html>

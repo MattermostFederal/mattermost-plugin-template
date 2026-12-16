@@ -19,6 +19,7 @@ var helpPages = []string{
 	"commands.html",
 	"agents.html",
 	"troubleshooting.html",
+	"admin.html",
 }
 
 func readHelpFile(t *testing.T, name string) string {

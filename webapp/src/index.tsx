@@ -4,6 +4,7 @@ import React from 'react';
 import type {PluginRegistry} from 'types/mattermost-webapp';
 
 import {fetchHello} from './client';
+import {DocsBanner} from './DocsBanner';
 import {HeaderIcon} from './HeaderIcon';
 
 export async function sayHello() {
@@ -20,6 +21,7 @@ export async function sayHello() {
 
 export default class Plugin {
     public async initialize(registry: PluginRegistry) {
+        registry.registerAdminConsoleCustomSetting('DocsBanner', DocsBanner, {showTitle: false});
         registry.registerChannelHeaderButtonAction(
             <HeaderIcon/>,
             sayHello,
