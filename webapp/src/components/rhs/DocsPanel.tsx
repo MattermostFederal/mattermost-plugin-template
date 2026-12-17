@@ -12,7 +12,9 @@ const COMMANDS = [
 
 const GUIDES = [
     {label: 'Overview', href: `${DOCS_BASE}/docs.html`},
-    {label: 'Admin guide', href: `${DOCS_BASE}/admin.html`},
+    {label: 'Slash commands', href: `${DOCS_BASE}/commands.html`},
+    {label: 'Troubleshooting', href: `${DOCS_BASE}/troubleshooting.html`},
+    {label: 'Admin Guide', href: `${DOCS_BASE}/admin.html`},
 ];
 
 export const DocsPanel: React.FC = () => {
