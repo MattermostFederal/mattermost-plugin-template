@@ -305,9 +305,6 @@ ifneq ($(wildcard $(ASSETS_DIR)/.),)
 endif
 ifneq ($(HAS_PUBLIC),)
 	cp -r public dist/$(PLUGIN_ID)/
-	# Bundle doc screenshots for /template docs (public/help/docs.html).
-	mkdir -p dist/$(PLUGIN_ID)/public/help/images
-	if [ -d docs/images ]; then cp -R docs/images/. dist/$(PLUGIN_ID)/public/help/images/; fi
 endif
 ifneq ($(HAS_SERVER),)
 	mkdir -p dist/$(PLUGIN_ID)/server

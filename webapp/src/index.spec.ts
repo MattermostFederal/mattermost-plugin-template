@@ -31,20 +31,27 @@ test.describe('plugin entry point', () => {
         expect(registered[0].id).toBe(manifest.id);
     });
 
-    test('initialize adds one channel header button that says hello', async () => {
+    test('initialize adds one channel header button that says hello and registers the DocsBanner setting', async () => {
         const {sayHello} = await loadPlugin();
-        const calls: unknown[][] = [];
+        const headerCalls: unknown[][] = [];
+        const settingCalls: unknown[][] = [];
         await registered[0].plugin.initialize({
-            registerAdminConsoleCustomSetting: () => undefined,
-            registerChannelHeaderButtonAction: (...args: unknown[]) => calls.push(args),
+            registerAdminConsoleCustomSetting: (...args: unknown[]) => settingCalls.push(args),
+            registerChannelHeaderButtonAction: (...args: unknown[]) => headerCalls.push(args),
         });
 
-        expect(calls).toHaveLength(1);
-        const [icon, action, dropdownText, tooltip] = calls[0] as [React.ReactElement, unknown, string, string];
+        expect(headerCalls).toHaveLength(1);
+        const [icon, action, dropdownText, tooltip] = headerCalls[0] as [React.ReactElement, unknown, string, string];
         expect((icon.type as {name: string}).name).toBe('HeaderIcon');
         expect(action).toBe(sayHello);
         expect(dropdownText).toBe('Plugin Template');
         expect(tooltip).toBe('Plugin Template');
+
+        expect(settingCalls).toHaveLength(1);
+        const [settingKey, component, options] = settingCalls[0] as [string, {name?: string}, {showTitle?: boolean}];
+        expect(settingKey).toBe('DocsBanner');
+        expect(component.name).toBe('DocsBanner');
+        expect(options).toEqual({showTitle: false});
     });
 
     test('sayHello shows the greeting the server returns', async () => {

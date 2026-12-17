@@ -12,6 +12,7 @@ test('DocsBanner links to the overview and every guide', async ({mount, page}) =
     const guides: Array<[string, RegExp]> = [
         ['Overview', /public\/help\/docs\.html$/],
         ['Slash commands', /public\/help\/commands\.html$/],
+        ['AI agents', /public\/help\/agents\.html$/],
         ['Troubleshooting', /public\/help\/troubleshooting\.html$/],
         ['Admin Guide', /public\/help\/admin\.html$/],
     ];

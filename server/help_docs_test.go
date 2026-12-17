@@ -156,6 +156,7 @@ func TestUserFacingRepliesAreQuotedVerbatim(t *testing.T) {
 		"MCP registration unavailable",
 		"Offer tools to Agents is off.",
 		"Not ready.",
+		"Open the self-hosted guide",
 	} {
 		require.Contains(t, docs, reply)
 	}

@@ -7,6 +7,7 @@ const DOCS_BASE = `${window.basename || ''}/plugins/${manifest.id}/public/help`;
 const GUIDE_LINKS = [
     {label: 'Overview', href: `${DOCS_BASE}/docs.html`},
     {label: 'Slash commands', href: `${DOCS_BASE}/commands.html`},
+    {label: 'AI agents', href: `${DOCS_BASE}/agents.html`},
     {label: 'Troubleshooting', href: `${DOCS_BASE}/troubleshooting.html`},
     {label: 'Admin Guide', href: `${DOCS_BASE}/admin.html`},
 ];
@@ -52,9 +53,7 @@ export const DocsBanner: React.FC = () => {
                             marginTop: '3px',
                         }}
                     >
-                        {'Built-in guides served directly from this Mattermost server. Users can also run '}
-                        <code>{'/template docs'}</code>
-                        {' in any channel.'}
+                        {'Built-in guides served directly from this Mattermost server.'}
                     </div>
                 </div>
                 <a

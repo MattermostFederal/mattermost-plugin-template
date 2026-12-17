@@ -57,6 +57,15 @@ func TestDocsURLWithoutASiteURLIsServerRelative(t *testing.T) {
 	require.Equal(t, "/plugins/"+manifest.Id+"/public/help/docs.html", docsURL(""))
 }
 
+func TestDocsCommandRepliesWithTheDocumentationLink(t *testing.T) {
+	p, _ := newTestPlugin(t)
+
+	reply := runCommand(t, p, regularUserID, "/template docs")
+
+	require.Contains(t, reply, "Open the self-hosted guide")
+	require.Contains(t, reply, "(https://chat.example.com/plugins/"+manifest.Id+"/public/help/docs.html)")
+}
+
 func TestHelloCommandMatchesTheSharedOperation(t *testing.T) {
 	p, api := newTestPlugin(t)
 	stubUsers(api)

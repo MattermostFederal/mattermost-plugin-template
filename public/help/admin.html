@@ -39,10 +39,16 @@
             Upload the plugin bundle under <strong>System Console &gt; Plugins &gt; Plugin Management</strong>, enable it, then open the plugin settings page.
         </p>
 
-        <h2>2. System Console documentation banner</h2>
+        <h2>2. Configure settings</h2>
         <p>
-            The banner at the top of the plugin's System Console page is registered as a custom setting (<code>DocsBanner</code> in <code>plugin.json</code> and <code>webapp/src/DocsBanner.tsx</code>).
-            Add or rename quick-jump pills in <code>GUIDE_LINKS</code> as you add pages under <code>public/help/</code>.
+            Turn on <strong>Offer tools to Agents</strong> (<code>EnableMCP</code>) if you want the Mattermost Agents plugin to call this plugin's tools on a user's behalf.
+            Save the page for changes to take effect; see <a href="agents.html">AI agents</a> for permissions and tool approval guidance.
+        </p>
+
+        <h2>3. Verify and troubleshoot</h2>
+        <p>
+            Run <code>/template hello</code> in any channel to confirm the plugin responds.
+            If something fails or the plugin does not start, check <a href="troubleshooting.html">Troubleshooting</a>.
         </p>
     </main>
 </div>
