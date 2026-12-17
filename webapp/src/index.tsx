@@ -27,7 +27,7 @@ export default class Plugin {
 
         const {toggleRHSPlugin} = registry.registerRightHandSidebarComponent(DocsPanel, 'Plugin Template Docs');
         registry.registerAppBarComponent(
-            `/plugins/${manifest.id}/public/mattermost-icon.svg`,
+            `/plugins/${manifest.id}/public/mattermost-icon.png`,
             () => store.dispatch(toggleRHSPlugin as AnyAction),
             'Plugin Template Docs',
             null,
