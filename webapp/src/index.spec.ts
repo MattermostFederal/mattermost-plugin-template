@@ -37,6 +37,8 @@ test.describe('plugin entry point', () => {
         const settingCalls: unknown[][] = [];
         await registered[0].plugin.initialize({
             registerAdminConsoleCustomSetting: (...args: unknown[]) => settingCalls.push(args),
+            registerRightHandSidebarComponent: () => ({toggleRHSPlugin: () => undefined}),
+            registerAppBarComponent: () => undefined,
             registerChannelHeaderButtonAction: (...args: unknown[]) => headerCalls.push(args),
         });
 
