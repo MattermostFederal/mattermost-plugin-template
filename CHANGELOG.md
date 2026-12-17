@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/MattermostFederal/mattermost-plugin-template/compare/v0.2.2...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* add the plugin engineering standard and apply it to the template ([abdda9b](https://github.com/MattermostFederal/mattermost-plugin-template/commit/abdda9ba4cbc1099fafd91752e7c394839d40cb2))
+* bring the template up to the plugin engineering standard ([f305afd](https://github.com/MattermostFederal/mattermost-plugin-template/commit/f305afdf5038bdc40c1d8dcbc836f9bbdf6b3e13))
+* **docs:** bundle self-hosted docs and /template docs command ([f06ffb3](https://github.com/MattermostFederal/mattermost-plugin-template/commit/f06ffb360bee722dcf8e647c8c3f47b3486e7ef2))
+* **docs:** bundle self-hosted docs and /template docs command ([3bbf620](https://github.com/MattermostFederal/mattermost-plugin-template/commit/3bbf6209c4a3068fc285902d48ebd1980e0661e5))
+* **preview:** add a .preview hook shared by PR previews and make deploy ([#66](https://github.com/MattermostFederal/mattermost-plugin-template/issues/66)) ([1c40ab4](https://github.com/MattermostFederal/mattermost-plugin-template/commit/1c40ab40b8867a63c85906ee56b2f364553710bf))
+* **rhs:** add App Bar icon and docs side panel ([76ff68b](https://github.com/MattermostFederal/mattermost-plugin-template/commit/76ff68b394399858dc7d1705dd3354d1a615e48d))
+* **rhs:** add App Bar icon and docs side panel ([3808ec7](https://github.com/MattermostFederal/mattermost-plugin-template/commit/3808ec78ac5ac507db8d3427015a4b9f190aa3a0))
+* **rhs:** link Slash commands and Troubleshooting in the docs panel ([6a31d57](https://github.com/MattermostFederal/mattermost-plugin-template/commit/6a31d575be0c2280202e0e38210ee4677b69fee0))
+* **security:** gate releases on govulncheck ([#65](https://github.com/MattermostFederal/mattermost-plugin-template/issues/65)) ([6811ca1](https://github.com/MattermostFederal/mattermost-plugin-template/commit/6811ca169413cdc87cebe9957266cd914029244f))
+
+
+### Bug Fixes
+
+* address PR [#86](https://github.com/MattermostFederal/mattermost-plugin-template/issues/86) review feedback (settings order, verbatim docs, tests, admin guide) ([d5cd055](https://github.com/MattermostFederal/mattermost-plugin-template/commit/d5cd055a107ad25f1b148ecfa45bbb410b3d5fad))
+* address PR [#87](https://github.com/MattermostFederal/mattermost-plugin-template/issues/87) review feedback (dedupe docs links, light-theme icon, tests, docs.html) ([b2be3ad](https://github.com/MattermostFederal/mattermost-plugin-template/commit/b2be3ad44d805b07d5bdd16d86c9c033fe7c09c4))
+* apply TPFDD lessons to the plugin engineering standard ([#82](https://github.com/MattermostFederal/mattermost-plugin-template/issues/82)) ([0885060](https://github.com/MattermostFederal/mattermost-plugin-template/commit/0885060c1d85d1f4ea8868efdb257601ba18f12c))
+* **build:** build Go tools with the module's toolchain ([#61](https://github.com/MattermostFederal/mattermost-plugin-template/issues/61)) ([f80164c](https://github.com/MattermostFederal/mattermost-plugin-template/commit/f80164c90cf6e0c0d912bbd407ad739d4daa0eb5))
+* bump Go to 1.26.12 and golang.org/x/net to v0.64.0 for govulncheck ([b3b5900](https://github.com/MattermostFederal/mattermost-plugin-template/commit/b3b5900efb89f12b9d3f106f430d6b7497184490))
+* **docs:** prefix banner links with the SiteURL subpath ([e479d8f](https://github.com/MattermostFederal/mattermost-plugin-template/commit/e479d8fe11f58ec7920f816d25db30cceb5b072d))
+* **docs:** put the docs banner above the agents setting ([2eed8a0](https://github.com/MattermostFederal/mattermost-plugin-template/commit/2eed8a068628de4ec4d2b14b1fa31159736b25e3))
+* **manifest:** keep DocsBanner first in System Console settings with full metadata ([ca4fc7b](https://github.com/MattermostFederal/mattermost-plugin-template/commit/ca4fc7b4d05603a0609a6d790930ffff9d5ce645))
+* **rhs:** keep the Open Documentation button text white ([5c1b042](https://github.com/MattermostFederal/mattermost-plugin-template/commit/5c1b04280fed908dc60d2abf6af882fcdcdae417))
+* **rhs:** prefix the side panel docs links and App Bar icon with the SiteURL subpath ([b1d48ee](https://github.com/MattermostFederal/mattermost-plugin-template/commit/b1d48eec80924d76488f3f026765921613747c9b))
+* **rhs:** rename App Bar icon to app-bar-icon.svg with inline white fill ([61a8c0f](https://github.com/MattermostFederal/mattermost-plugin-template/commit/61a8c0ffdc6b9f43b33b8e00fe1e49fda04a627d))
+* **rhs:** use the official Mattermost icon PNG for the App Bar ([e053880](https://github.com/MattermostFederal/mattermost-plugin-template/commit/e053880429749ee4c37ad2ab543d07520c8e67d1))
+* **rhs:** use the white Mattermost mark on the App Bar ([04c3672](https://github.com/MattermostFederal/mattermost-plugin-template/commit/04c367289c89dd226307eff5cc5938ec33fb87db))
+
+
+### Dependencies
+
+* **actions:** bump the actions-minor-patch group across 1 directory with 8 updates ([8beabd9](https://github.com/MattermostFederal/mattermost-plugin-template/commit/8beabd9baa0646b9045644394c2003064696b904))
+* combine open Dependabot updates (Go, webapp, actions) ([#70](https://github.com/MattermostFederal/mattermost-plugin-template/issues/70)) ([f21d021](https://github.com/MattermostFederal/mattermost-plugin-template/commit/f21d021b6d242e3ef209fea75a71dc41602de8b7))
+* **go:** bump github.com/mattermost/mattermost/server/public ([a1b4a8a](https://github.com/MattermostFederal/mattermost-plugin-template/commit/a1b4a8a1500d8064cb26d83b063d76e2099d5a80))
+* **webapp:** bump the npm-minor-patch group across 1 directory with 16 updates ([1414085](https://github.com/MattermostFederal/mattermost-plugin-template/commit/1414085fd4e5db520eda705ca245a83443a595af))
+
 ## [0.2.2](https://github.com/MattermostFederal/mattermost-plugin-template/compare/v0.2.1...v0.2.2) (2026-10-13)
 
 
