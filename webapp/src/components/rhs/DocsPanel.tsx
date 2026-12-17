@@ -3,7 +3,8 @@ import React from 'react';
 
 import './DocsPanel.css';
 
-const DOCS_BASE = `/plugins/${manifest.id}/public/help`;
+// window.basename holds the SiteURL subpath (for example /mattermost); empty when root-hosted.
+const DOCS_BASE = `${window.basename || ''}/plugins/${manifest.id}/public/help`;
 
 const COMMANDS = [
     {command: '/template hello', description: 'Verify the plugin is installed and responding.'},
