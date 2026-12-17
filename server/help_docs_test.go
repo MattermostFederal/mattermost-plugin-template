@@ -19,6 +19,7 @@ var helpPages = []string{
 	"commands.html",
 	"agents.html",
 	"troubleshooting.html",
+	"admin.html",
 }
 
 func readHelpFile(t *testing.T, name string) string {
@@ -155,6 +156,7 @@ func TestUserFacingRepliesAreQuotedVerbatim(t *testing.T) {
 		"MCP registration unavailable",
 		"Offer tools to Agents is off.",
 		"Not ready.",
+		"Open the self-hosted guide",
 	} {
 		require.Contains(t, docs, reply)
 	}

@@ -23,6 +23,12 @@
         "footer": "",
         "settings": [
             {
+                "key": "DocsBanner",
+                "display_name": "Documentation banner",
+                "type": "custom",
+                "help_text": "See the [plugin documentation](/plugins/com.mattermost.plugin-template/public/help/docs.html) for setup, permissions, commands and troubleshooting."
+            },
+            {
                 "key": "EnableMCP",
                 "display_name": "Offer tools to Agents",
                 "type": "bool",

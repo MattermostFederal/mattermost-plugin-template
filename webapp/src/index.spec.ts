@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test';
 import manifest from 'manifest';
 import type React from 'react';
 
-type Registered = {id: string; plugin: {initialize(registry: unknown): Promise<void>}};
+type Registered = {id: string; plugin: {initialize(registry: unknown, store?: unknown): Promise<void>}};
 
 const registered: Registered[] = [];
 const alerts: string[] = [];
@@ -31,19 +31,56 @@ test.describe('plugin entry point', () => {
         expect(registered[0].id).toBe(manifest.id);
     });
 
-    test('initialize adds one channel header button that says hello', async () => {
+    test('initialize registers the channel header button, DocsBanner setting, and App Bar docs panel', async () => {
         const {sayHello} = await loadPlugin();
-        const calls: unknown[][] = [];
+        const headerCalls: unknown[][] = [];
+        const settingCalls: unknown[][] = [];
+        const rhsCalls: unknown[][] = [];
+        const appBarCalls: unknown[][] = [];
+        const dispatched: unknown[] = [];
+        const toggleAction = {type: 'TOGGLE_RHS'};
         await registered[0].plugin.initialize({
-            registerChannelHeaderButtonAction: (...args: unknown[]) => calls.push(args),
+            registerAdminConsoleCustomSetting: (...args: unknown[]) => settingCalls.push(args),
+            registerRightHandSidebarComponent: (...args: unknown[]) => {
+                rhsCalls.push(args);
+                return {toggleRHSPlugin: toggleAction};
+            },
+            registerAppBarComponent: (...args: unknown[]) => appBarCalls.push(args),
+            registerChannelHeaderButtonAction: (...args: unknown[]) => headerCalls.push(args),
+        }, {
+            dispatch: (action: unknown) => dispatched.push(action),
         });
 
-        expect(calls).toHaveLength(1);
-        const [icon, action, dropdownText, tooltip] = calls[0] as [React.ReactElement, unknown, string, string];
+        expect(headerCalls).toHaveLength(1);
+        const [icon, action, dropdownText, tooltip] = headerCalls[0] as [React.ReactElement, unknown, string, string];
         expect((icon.type as {name: string}).name).toBe('HeaderIcon');
         expect(action).toBe(sayHello);
         expect(dropdownText).toBe('Plugin Template');
         expect(tooltip).toBe('Plugin Template');
+
+        expect(settingCalls).toHaveLength(1);
+        const [settingKey, component, options] = settingCalls[0] as [string, {name?: string}, {showTitle?: boolean}];
+        expect(settingKey).toBe('DocsBanner');
+        expect(component.name).toBe('DocsBanner');
+        expect(options).toEqual({showTitle: false});
+
+        expect(rhsCalls).toHaveLength(1);
+        const [rhsComponent, rhsTitle] = rhsCalls[0] as [{name?: string}, string];
+        expect(rhsComponent.name).toBe('DocsPanel');
+        expect(rhsTitle).toBe(`${manifest.name} Docs`);
+
+        expect(appBarCalls).toHaveLength(1);
+        const [iconUrl, appBarAction, appBarTooltip, productIds] = appBarCalls[0] as [
+            string,
+            () => void,
+            string,
+            unknown,
+        ];
+        expect(iconUrl).toBe(`/plugins/${manifest.id}/public/app-bar-icon.svg`);
+        expect(appBarTooltip).toBe(`${manifest.name} Docs`);
+        expect(productIds).toBeNull();
+        appBarAction();
+        expect(dispatched).toEqual([toggleAction]);
     });
 
     test('sayHello shows the greeting the server returns', async () => {
