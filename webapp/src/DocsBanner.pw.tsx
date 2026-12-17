@@ -9,7 +9,9 @@ test('DocsBanner links to the overview and every guide', async ({mount, page}) =
 
     await expect(page.getByText('Self-Hosted Plugin Documentation')).toBeVisible();
     await expect(page.getByRole('link', {name: 'Open Documentation'})).toHaveAttribute('href', /public\/help\/docs\.html$/);
-    for (const label of ['Overview', 'Slash commands', 'Troubleshooting', 'Admin Guide']) {
-        await expect(page.getByRole('link', {name: label, exact: true})).toBeVisible();
-    }
+    await Promise.all(
+        ['Overview', 'Slash commands', 'Troubleshooting', 'Admin Guide'].map((label) =>
+            expect(page.getByRole('link', {name: label, exact: true})).toBeVisible(),
+        ),
+    );
 });
