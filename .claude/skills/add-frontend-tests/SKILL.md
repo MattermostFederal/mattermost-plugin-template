@@ -34,7 +34,7 @@ Typical commands this runs:
 
 In this repo the scripts are defined in `webapp/package.json`, all three use `webapp/c8.json`, and every non-test file under `webapp/src/` is reported (a file no test loads shows as 0%, not missing). Component tests must import `{test, expect}` from `playwright/ct-coverage`; eslint enforces it, because a `.pw.tsx` importing from `@playwright/experimental-ct-react` passes while contributing no coverage.
 
-**CI environment warning.** Component test coverage collection may be skipped when `CI` is set (check the component-test coverage fixture, typically under `webapp/playwright/`). Measure locally with `CI` unset. If you see the merged report showing very low coverage, check whether CT coverage was actually collected. If it was skipped, warn the user that the merged numbers only reflect unit test coverage.
+**Collection warning.** Component test coverage is collected only when the fixture's switch is on (in this template, `PW_CT_COVERAGE`, which `npm run test:pw-ct-coverage` sets; check the fixture under `webapp/playwright/`). If you see the merged report showing very low coverage, check whether CT coverage was actually collected. If it was skipped, warn the user that the merged numbers only reflect unit test coverage.
 
 ### Coverage Threshold Check
 

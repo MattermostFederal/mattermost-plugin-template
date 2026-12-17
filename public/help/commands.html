@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slash commands (Plugin Template)</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>Plugin Template</h2>
+        <nav>
+            <a href="docs.html">Overview</a>
+            <a href="commands.html" class="active">Slash commands</a>
+            <a href="agents.html">AI agents</a>
+            <a href="troubleshooting.html">Troubleshooting</a>
+        </nav>
+    </aside>
+    <main class="content">
+        <h1>Slash commands</h1>
+        <p>Every subcommand replies only to you. Run <code>/template</code> on its own for the same list as <code>/template help</code>.</p>
+        <table>
+            <tr><th>Command</th><th>What it does</th><th>Who can run it</th></tr>
+            <tr><td><a href="#hello"><code>/template hello</code></a></td><td>Get a greeting from the plugin</td><td>Any active user</td></tr>
+            <tr><td><a href="#help"><code>/template help</code></a></td><td>List the subcommands and link to this documentation</td><td>Anyone</td></tr>
+        </table>
+
+        <h2 id="hello">/template hello</h2>
+        <p>Replies with a greeting that names you, for example <code>Hello, @alice, from Plugin Template!</code>. It takes no arguments.</p>
+        <table>
+            <tr><th>Reply</th><th>Why</th></tr>
+            <tr><td><code>`/template hello` takes no arguments.</code></td><td>You typed something after <code>hello</code>.</td></tr>
+            <tr><td><code>Only signed-in, active users can run this command.</code></td><td>Your account is deactivated or could not be found.</td></tr>
+            <tr><td><code>Something went wrong. Try again, or ask a System Admin to check the server logs.</code></td><td>The server could not look up your account. See <a href="troubleshooting.html#something-went-wrong">Troubleshooting</a>.</td></tr>
+        </table>
+
+        <h2 id="help">/template help</h2>
+        <p>Lists the subcommands with a one-line description each, and links to this documentation.</p>
+        <p>An unknown subcommand replies <code>Unknown subcommand. Run `/template help` to see the subcommands.</code></p>
+    </main>
+</div>
+</body>
+</html>

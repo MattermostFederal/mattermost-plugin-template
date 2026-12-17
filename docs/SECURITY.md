@@ -2,7 +2,7 @@
 
 This plugin ships with a supply-chain and static-analysis pipeline wired into
 both CI and the release build. Everything runs through `make`, so what CI checks
-is exactly what you can reproduce locally — there are no CI-only gates.
+is exactly what you can reproduce locally; there are no CI-only gates.
 
 GitHub also treats this file as the repository's security policy (it looks in
 `docs/SECURITY.md`), so the reporting section below is what shows up under the
@@ -23,15 +23,15 @@ within a few business days.
 
 | Check | Make target | CI workflow | Gate |
 |-------|-------------|-------------|------|
-| SBOM generation (CycloneDX) | `make sbom` | `security.yml`, `release.yml` | — |
+| SBOM generation (CycloneDX) | `make sbom` | `security.yml`, `release.yml` | none |
 | Dependency CVE scan (Grype) | `make sbom-scan` | `security.yml`, `release.yml` | Fails on **HIGH/CRITICAL** |
-| SBOM + scan in one step | `make sbom-audit` | — | Fails on **HIGH/CRITICAL** |
+| SBOM + scan in one step | `make sbom-audit` | none | Fails on **HIGH/CRITICAL** |
 | Reachable Go vulnerabilities (govulncheck) | `make govulncheck` | `security.yml`, `release.yml` | Fails on any vulnerability the server code calls |
-| Static analysis (CodeQL, Go + JS/TS) | `make codeql-analyze` | `security.yml`, `release.yml` | — |
+| Static analysis (CodeQL, Go + JS/TS) | `make codeql-analyze` | `security.yml`, `release.yml` | none |
 | CodeQL finding gate | `make security-gate` | `security.yml`, `release.yml` | Fails on **error-level** findings |
 | Malware scan of artifacts (ClamAV) | `make virus-scan` | `release.yml` | Fails on infected files |
 | Detached GPG signature | `make release-sign` | `release.yml` | Skipped if no key configured |
-| SHA256 checksum | `make release-checksum` | `release.yml` | — |
+| SHA256 checksum | `make release-checksum` | `release.yml` | none |
 
 `security.yml` runs on every PR, every push to `main`, and weekly (to catch
 newly-disclosed CVEs against unchanged code). `release.yml` runs the full chain
@@ -45,14 +45,14 @@ appear inline on PRs and in the Security tab.
 The SARIF upload steps are **visibility-aware** via
 `continue-on-error: ${{ github.event.repository.private }}`:
 
-- On **public** repos the upload is required — if Code Scanning is off it fails
+- On **public** repos the upload is required: if Code Scanning is off it fails
   and the workflow goes red, so findings reach the Security tab.
 - On **private** repos (where Code Scanning needs paid GitHub Advanced Security)
-  the upload is tolerated — a missing GHAS license doesn't fail CI.
+  the upload is tolerated: a missing GHAS license doesn't fail CI.
 
 - **Public repos:** free. Enable under **Settings → Code security and analysis**.
 - **Private repos:** requires GitHub Advanced Security (paid). If you can't
-  enable it, **keep** the `upload-sarif` steps as-is — the `continue-on-error`
+  enable it, **keep** the `upload-sarif` steps as-is: the `continue-on-error`
   above already tolerates the failed upload. The `make security-gate` / Grype
   `--fail-on high` gates remain the real enforcement either way.
 
@@ -99,15 +99,15 @@ ignore:
 ```
 
 Keep suppressions specific (pin the CVE and package) and time-box them where you
-can — re-check on the next dependency bump rather than suppressing forever.
+can; re-check on the next dependency bump rather than suppressing forever.
 
 ## Signing releases (optional)
 
 Release signing is off until you configure a key. To enable it, add two repo
 secrets (**Settings → Secrets and variables → Actions**):
 
-- `PLUGIN_SIGNING_KEY` — ASCII-armored private GPG key
-- `PLUGIN_SIGNING_KEY_PASSPHRASE` — its passphrase
+- `PLUGIN_SIGNING_KEY`: ASCII-armored private GPG key
+- `PLUGIN_SIGNING_KEY_PASSPHRASE`: its passphrase
 
 Only `release.yml`'s `publish` job sees the key. It runs in the `release`
 environment, runs no repository code, and signs the bundle the `build` job
@@ -124,5 +124,5 @@ gpg --verify <bundle>.tar.gz.sig <bundle>.tar.gz
 Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) opens weekly
 PRs for Go modules, npm packages, and GitHub Actions, and repo-level security
 updates fire immediately when an advisory lands. GitHub Actions are pinned to
-full commit SHAs — a moved tag can't swap the code — and Dependabot is what
+full commit SHAs (a moved tag can't swap the code), and Dependabot is what
 keeps those pins current.

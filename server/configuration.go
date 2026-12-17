@@ -6,7 +6,9 @@ import (
 	"github.com/pkg/errors"
 )
 
-type configuration struct{}
+type configuration struct {
+	EnableMCP bool
+}
 
 func (c *configuration) Clone() *configuration {
 	clone := *c
@@ -47,6 +49,10 @@ func (p *Plugin) OnConfigurationChange() error {
 	}
 
 	p.setConfiguration(configuration)
+
+	if err := p.syncMCPServer(); err != nil {
+		return errors.Wrap(err, "failed to apply the MCP setting")
+	}
 
 	return nil
 }

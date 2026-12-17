@@ -3,16 +3,26 @@ import React from 'react';
 
 import type {PluginRegistry} from 'types/mattermost-webapp';
 
+import {fetchHello} from './client';
 import {HeaderIcon} from './HeaderIcon';
+
+export async function sayHello() {
+    let message: string;
+    try {
+        message = await fetchHello();
+    } catch (err) {
+        message = err instanceof Error ? err.message : String(err);
+    }
+
+    // eslint-disable-next-line no-alert
+    window.alert(message);
+}
 
 export default class Plugin {
     public async initialize(registry: PluginRegistry) {
         registry.registerChannelHeaderButtonAction(
             <HeaderIcon/>,
-            () => {
-                // eslint-disable-next-line no-alert
-                window.alert('Hello from the Plugin Template!');
-            },
+            sayHello,
             'Plugin Template',
             'Plugin Template',
         );
