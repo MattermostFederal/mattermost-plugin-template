@@ -35,6 +35,7 @@ test.describe('plugin entry point', () => {
         const {sayHello} = await loadPlugin();
         const calls: unknown[][] = [];
         await registered[0].plugin.initialize({
+            registerAdminConsoleCustomSetting: () => undefined,
             registerChannelHeaderButtonAction: (...args: unknown[]) => calls.push(args),
         });
 
