@@ -1,7 +1,8 @@
 import manifest from 'manifest';
 import React from 'react';
 
-const DOCS_BASE = `/plugins/${manifest.id}/public/help`;
+// window.basename holds the SiteURL subpath (for example /mattermost); empty when root-hosted.
+const DOCS_BASE = `${window.basename || ''}/plugins/${manifest.id}/public/help`;
 
 const GUIDE_LINKS = [
     {label: 'Overview', href: `${DOCS_BASE}/docs.html`},

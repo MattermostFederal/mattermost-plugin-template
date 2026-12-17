@@ -34,6 +34,7 @@ export default class Plugin {
 declare global {
     interface Window {
         registerPlugin(pluginId: string, plugin: Plugin): void;
+        basename?: string;
     }
 }
 
