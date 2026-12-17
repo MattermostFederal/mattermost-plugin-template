@@ -6,6 +6,7 @@ import type {PluginRegistry} from 'types/mattermost-webapp';
 
 import {fetchHello} from './client';
 import {DocsPanel} from './components/rhs/DocsPanel';
+import {DOCS_TITLE, PLUGIN_BASE} from './docs';
 import {DocsBanner} from './DocsBanner';
 import {HeaderIcon} from './HeaderIcon';
 
@@ -25,11 +26,11 @@ export default class Plugin {
     public async initialize(registry: PluginRegistry, store: Store<unknown, AnyAction>) {
         registry.registerAdminConsoleCustomSetting('DocsBanner', DocsBanner, {showTitle: false});
 
-        const {toggleRHSPlugin} = registry.registerRightHandSidebarComponent(DocsPanel, 'Plugin Template Docs');
+        const {toggleRHSPlugin} = registry.registerRightHandSidebarComponent(DocsPanel, DOCS_TITLE);
         registry.registerAppBarComponent(
-            `${window.basename || ''}/plugins/${manifest.id}/public/app-bar-icon.svg`,
+            `${PLUGIN_BASE}/public/app-bar-icon.svg`,
             () => store.dispatch(toggleRHSPlugin as AnyAction),
-            'Plugin Template Docs',
+            DOCS_TITLE,
             null,
         );
 

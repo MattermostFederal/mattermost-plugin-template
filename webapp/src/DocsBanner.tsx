@@ -1,16 +1,6 @@
-import manifest from 'manifest';
 import React from 'react';
 
-// window.basename holds the SiteURL subpath (for example /mattermost); empty when root-hosted.
-const DOCS_BASE = `${window.basename || ''}/plugins/${manifest.id}/public/help`;
-
-const GUIDE_LINKS = [
-    {label: 'Overview', href: `${DOCS_BASE}/docs.html`},
-    {label: 'Slash commands', href: `${DOCS_BASE}/commands.html`},
-    {label: 'AI agents', href: `${DOCS_BASE}/agents.html`},
-    {label: 'Troubleshooting', href: `${DOCS_BASE}/troubleshooting.html`},
-    {label: 'Admin Guide', href: `${DOCS_BASE}/admin.html`},
-];
+import {DOCS_BASE, GUIDE_LINKS} from './docs';
 
 export const DocsBanner: React.FC = () => {
     return (
